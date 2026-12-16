@@ -1,4 +1,12 @@
-# VESPER V15 · Apotheosis
+# VESPER V15.1 · Apotheosis Mirror
+
+[Open V15.1](https://holbizmetrics.github.io/vesper/apotheosis-mirror.html) · [Download V15.1 with both songs](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V15.1.zip)
+
+In **Studio → Mirror · Mode 1**, choose **Start mirror** and allow camera access. Hold your lips together and tap **Relaxed**. Open your mouth comfortably wide and tap **Fully open**. The calibration stays in memory until you reset it or reload the page.
+
+**Camera** measures mouth movement before calibration. **Jaw** shows the response after calibration, gain and smoothing. A value above 100% is possible. When face tracking ends, the lips blend back to the vocal guide if one is enabled. For a close view, choose **Mirror face** in Studio.
+
+## VESPER V15 · Apotheosis
 
 [Play V15](https://holbizmetrics.github.io/vesper/apotheosis.html) · [Compare the renders](https://holbizmetrics.github.io/vesper/apotheosis-study.html) · [Download the standalone ZIP](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V15.zip)
 
