@@ -2,6 +2,8 @@
 
 [Launch Origin](https://holbizmetrics.github.io/vesper/origin.html) · [Download V12](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V12.zip)
 
+Click the song title beside Play to switch between **01 Solar Eclipse** (default) and **02 This Is the Moment — Techno Overdrive**. Both tracks are included in the standalone V12 download. You can still use **Load audio** for local files.
+
 Origin brings the original V1 portrait into the animated 3D performer. The face uses the embedded portrait for surface detail, with separate articulated eyelids, gaze, nostrils, lips and jaw. The opening pose and warmer lighting echo the first concert image.
 
 Play the demo for the opening pose, then choose **Studio · V12 → Performance → View → Avatar** for a close-up. Set **Transformation → Off** to stay in the ivory and chrome look through the drops. V11 and earlier versions remain available.

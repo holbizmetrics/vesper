@@ -3,7 +3,13 @@
 *{box-sizing:border-box}body{background:#060607;color:white;margin:0;font:14px Arial,sans-serif;overflow:hidden;color-scheme:dark}canvas,body:before{position:fixed;inset:0;width:100%;height:100%}body:before{content:"";z-index:1;background:linear-gradient(#04040688,transparent 18%,transparent 69%,#030305dd 97%);pointer-events:none}header,footer{position:fixed;left:4%;right:4%;z-index:2;transition:opacity .45s}header,.row,button,.tools{display:flex;align-items:center}header{top:4%;gap:12px}b{font-size:17px;letter-spacing:6px;margin-right:auto}button{font:inherit;font-weight:500;cursor:pointer;justify-content:center;color:inherit;border:0;background:none;gap:9px;height:42px;padding:0 10px;border-radius:40px}button:hover{background:#ffffff24}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}#load{border:1px solid #fff5;padding:0 19px;background:#14141466;backdrop-filter:blur(14px)}#load:hover{border-color:white}footer{bottom:5%}.row{gap:19px}#play{width:64px;height:64px;background:#ffae64;color:#150a03;flex:none;box-shadow:0 0 36px #ff842528}#play:hover{background:#ffd4a1}#play svg{fill:currentColor;width:25px;height:25px}small{display:flex;align-items:center;gap:9px;color:#ffc184;letter-spacing:2px;font:600 10px Arial}#song{font-size:clamp(19px,2vw,30px);margin-top:6px;letter-spacing:-.6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.info{min-width:0;margin-right:auto}.tools{gap:6px}.timeline{margin-top:22px;gap:16px;font:12px monospace;color:#eee}input{appearance:none;background:linear-gradient(to right,#ffb66e var(--v),#ffffff42 var(--v)) center/100% 3px no-repeat;height:22px;cursor:pointer;margin:0;width:86px}input::-webkit-slider-thumb{appearance:none;background:#ffbe80;width:10px;height:10px;border-radius:50%}#seek{flex:1;min-width:0}#demo{color:#ffc184;font-size:12px}[hidden]{display:none!important}.quiet header,.quiet footer,.quiet:before{opacity:0}.quiet{cursor:none}.quiet button,.quiet input{pointer-events:none}#msg{position:fixed;top:17%;left:50%;transform:translateX(-50%);z-index:3;background:#100d0cee;padding:14px 22px;border-radius:25px;text-align:center}#fx[aria-pressed=true]{color:#ffae64}.tools i{height:22px;border-left:1px solid #fff4;margin:0 10px}
 @media(max-width:660px){header{gap:3px}b{font-size:13px;letter-spacing:3px}#load{padding:0 11px;font-size:12px}#volume,.tools i{display:none}.row{gap:9px}#play{width:50px;height:50px}.tools{gap:0}.tools button{padding:0 6px}header button{padding:0 7px}header>svg{width:27px!important}small{letter-spacing:1px;font-size:9px}}
 @media(max-height:480px){.timeline{margin-top:4px}#play{width:44px;height:44px}header{top:2%}footer{bottom:2%}}
-#classic{font-size:12px;border:1px solid #ffffff38;height:34px} @media(max-width:540px){#classic{position:fixed;top:12%;left:4%}} </style>
+#classic{font-size:12px;border:1px solid #ffffff38;height:34px} @media(max-width:540px){#classic{position:fixed;top:12%;left:4%}}
+.info{position:relative;padding-right:27px}
+.info:after{content:"";position:absolute;right:5px;bottom:10px;width:8px;height:8px;border:solid #ffc184;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+.info:focus-within{outline:2px solid #ffc184;outline-offset:5px;border-radius:4px}
+#trackPicker{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;opacity:0;font-size:16px}
+.quiet #trackPicker{pointer-events:none}
+</style>
 </style><style>
 #studioBtn{background:#ffba7d20;color:#ffd7b0;font-size:13px}
 #desk{position:fixed;z-index:8;top:4%;right:3%;width:min(360px,94vw);max-height:91vh;overflow:auto;background:linear-gradient(140deg,#28201dfc,#100e10fc);border:1px solid #ffffff35;border-radius:21px;padding:20px;box-shadow:0 18px 65px #000b;cursor:auto}
@@ -863,8 +869,13 @@ self.onmessage=({data:samples})=>{
 <div id=msg role=status hidden></div>
 <footer><div class=row>
 <button id=play aria-label="Play" title="Play / pause (Space)"><svg viewBox="0 0 24 24"><path id=shape d="M6 4L20 12 6 20Z"/></svg></button>
-<div class=info><small><svg viewBox="0 0 20 20" style="width:18px;height:14px;stroke-width:2.5"><path d="M1 9v2m5-6v10m5-14v18m5-12v6"/></svg><span id=kind>DEMO TRACK</span></small><div id=song>Solar Eclipse</div></div>
-<button id=demo hidden>Demo</button>
+<div class=info><small><svg viewBox="0 0 20 20" style="width:18px;height:14px;stroke-width:2.5"><path d="M1 9v2m5-6v10m5-14v18m5-12v6"/></svg><span id=kind>SONG 01 / 02</span></small><div id=song>Solar Eclipse</div>
+<select id=trackPicker aria-label="Choose song" title="Choose song">
+<option value=solar>01　Solar Eclipse</option>
+<option value=moment>02　This Is the Moment — Techno Overdrive</option>
+<option value=local hidden disabled>Local audio</option>
+</select></div>
+
 <div class=tools><button id=fx title="Reduce motion and light intensity" aria-pressed=false aria-label="Reduced effects"><svg viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button><i></i>
 <button id=mute aria-label="Mute" title="Mute (M)"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path id=waves d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
 <input type=range id=volume aria-label=Volume min=0 max=1 step=.01 value=.75 style="--v:75%"></div></div>
@@ -936,15 +947,52 @@ let gain,ac,fft,bins=new Uint8Array(1024),url,timer,toast,low=matchMedia('(prefe
 function say(s){$('msg').hidden=false;$('msg').textContent=s;clearTimeout(toast);toast=setTimeout(()=>$('msg').hidden=true,3500)}
 function wake(){document.body.classList.remove('quiet');clearTimeout(timer);if(desk.hidden&&(!music.paused||!$('liveCam').hidden))timer=setTimeout(()=>document.body.classList.add('quiet'),3200)}
 onpointermove=e=>{if(e.pointerType==='mouse')wake()};
-async function start(){stopLive();
+function prepareAudio(){
  if(!ac){ac=new AudioContext();fft=ac.createAnalyser();fft.smoothingTimeConstant=.62;gain=ac.createGain();gain.gain.value=music.muted?0:+vol.value;ac.createMediaElementSource(music).connect(fft).connect(gain);showFX.connect()}
+}
+async function start(){stopLive();prepareAudio();
  try{await ac.resume();await music.play()}catch(e){if(e.name!=='AbortError')say('Could not play this file. Try MP3 or WAV.')}
 }
 play.onclick=()=>music.paused?start():music.pause();
 music.onplay=music.onpause=()=>{wake();$('shape').setAttribute('d',music.paused?'M6 4L20 12 6 20Z':'M6 5h4v14H6ZM15 5h4v14h-4Z');play.ariaLabel=music.paused?'Play':'Pause'};
 stage.onclick=()=>{if(document.body.classList.contains('quiet'))wake();else play.click()};
-function change(f,autoplay=true){resetGuide(f);if(!f)queueSongs=[];stopLive();music.pause();if(url)URL.revokeObjectURL(url);url=f?URL.createObjectURL(f):null;ritual.reset();glass.scan(f);music.src=url||demoURL;$('song').textContent=f?f.name.replace(/\.[^.]+$/,''):'Solar Eclipse';$('demo').hidden=!f;$('kind').textContent=f?'LOCAL AUDIO':'DEMO TRACK';if(autoplay)start()}
-$('demo').onclick=()=>change();$('load').onclick=()=>$('file').click();$('file').onchange=e=>{if(e.target.files[0])enqueue(e.target.files);e.target.value=''};
+const secondSource='audio/techno-overdrive-vesper.mp3';
+const picker=$('trackPicker');
+let pendingSong=null,secondFile=null;
+function trackLabel(){return picker.value==='moment'?'SONG 02 / 02':picker.value==='solar'?'SONG 01 / 02':'LOCAL AUDIO'}
+function change(f,autoplay=true){
+ pendingSong?.abort();pendingSong=null;
+ picker.value=f?(f===secondFile?'moment':'local'):'solar';
+ resetGuide(f);if(!f)queueSongs=[];stopLive();music.pause();if(url)URL.revokeObjectURL(url);url=f?URL.createObjectURL(f):null;ritual.reset();glass.scan(f);music.src=url||demoURL;$('song').textContent=f?f.name.replace(/\.[^.]+$/,''):'Solar Eclipse';$('kind').textContent=trackLabel();if(autoplay)start()}
+picker.onfocus=()=>{wake();clearTimeout(timer)};
+picker.onblur=wake;
+picker.onkeydown=e=>e.stopPropagation();
+picker.onchange=async()=>{
+ const choice=picker.value;
+ picker.blur();
+ if(choice==='solar'){change();return}
+ if(choice!=='moment')return;
+ if(!secondFile){
+  pendingSong?.abort();
+  const request=pendingSong=new AbortController();
+  picker.value=url?'local':'solar';
+  $('kind').textContent='LOADING 02…';
+  try{
+   prepareAudio();ac.resume().catch(()=>{});
+   const response=await fetch(secondSource,{signal:request.signal});
+   if(!response.ok)throw Error();
+   const blob=await response.blob();
+   if(request!==pendingSong)return;
+   secondFile=new File([blob],'This Is the Moment — Techno Overdrive.mp3',{type:'audio/mpeg'});
+   pendingSong=null
+  }catch{
+   if(request!==pendingSong)return;
+   pendingSong=null;$('kind').textContent=trackLabel();say('Could not load Techno Overdrive. Please try again.');return
+  }
+ }
+ queueSongs=[];change(secondFile)
+};
+$('load').onclick=()=>$('file').click();$('file').onchange=e=>{if(e.target.files[0])enqueue(e.target.files);e.target.value=''};
 ondragover=e=>e.preventDefault();ondrop=e=>{e.preventDefault();if(e.dataTransfer.files[0])enqueue(e.dataTransfer.files)};
 const clock=v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0');
 function range(el){el.style.setProperty('--v',100*el.value+'%')}
@@ -955,7 +1003,15 @@ $('mute').onclick=()=>{music.muted=!music.muted;if(gain)gain.gain.value=music.mu
 music.onvolumechange=()=>{$('waves').setAttribute('d',music.muted||!+vol.value?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8M19 5q7 7 0 14')};
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{say('Fullscreen is unavailable in this browser.')}};
 $('fx').setAttribute('aria-pressed',low);$('fx').onclick=()=>{low=!low;$('fx').setAttribute('aria-pressed',low);say(low?'Reduced effects':'Full effects')};
-$('save').onclick=()=>{let a=document.createElement('a');a.download='Vesper-V12.html';a.href=location.href.split('#')[0];a.click()};
+$('save').onclick=async()=>{let a=document.createElement('a');a.download='Vesper-V12.html';if(secondSource.startsWith('data:')){a.href=location.href.split('#')[0];a.click();return}
+ try{
+  const [page,audio]=await Promise.all([fetch(location.href),fetch(secondSource)]);
+  if(!page.ok||!audio.ok)throw Error();
+  const reader=new FileReader();
+  const data=await new Promise((resolve,reject)=>{reader.onload=()=>resolve(reader.result);reader.onerror=reject;audio.blob().then(b=>reader.readAsDataURL(b),reject)});
+  const html=(await page.text()).replace(secondSource,data);
+  a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ }catch{say('Download failed. Please try again.')}};
 onkeydown=e=>{wake();if(e.target.matches('input,button')&&e.key==='Enter')return;if(e.code==='Space'){e.preventDefault();play.click()}if(e.key==='f')$('full').click();if(e.key==='m')$('mute').click()};
 const embers=Array.from({length:620},()=>[random()*1672,random(),random(),random()*6]),flock=Array.from({length:23},()=>[random(),random(),random(),random()*6]);
 function resize(){let r=Math.min(devicePixelRatio,2,2100/innerWidth);stage.width=innerWidth*r;stage.height=innerHeight*r}
@@ -2275,7 +2331,7 @@ music.addEventListener('ended',()=>{if(queueSongs.length)change(queueSongs.shift
 $('lyrics').oninput=()=>{caption=$('lyrics').value.split('\n').map(l=>l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/)).filter(Boolean).map(m=>[60*m[1]+Number(m[2]),m[3]]).sort((a,b)=>a[0]-b[0])};
 function stopLive(){
  if(!inputLive)return;if(movie)stopTake();let old=inputLive;inputLive=null;old.source.disconnect();old.media.getTracks().forEach(t=>t.stop());old.ctx.close();
- $('mic').textContent='Microphone';$('share').textContent='Tab audio';$('liveText').textContent='Live input stopped.';$('kind').textContent=url?'LOCAL AUDIO':'DEMO TRACK'
+ $('mic').textContent='Microphone';$('share').textContent='Tab audio';$('liveText').textContent='Live input stopped.';$('kind').textContent=trackLabel()
 }
 async function listen(tab){
  if(movie)return say('Stop recording before changing live input.');
@@ -2426,7 +2482,7 @@ function finishFrame(dt){
 
 let guide=null,pendingGuide=null,voiceVersion=0;
 const initialVoiceText=$('voiceStatus').textContent;
-function resetGuide(file){if(file)$('kind').textContent='LOCAL AUDIO';
+function resetGuide(file){if(file)$('kind').textContent=trackLabel();
  voiceVersion++;pendingGuide?.terminate();pendingGuide=null;guide=null;
  $('mixName').textContent=file?file.name:'Only the full song plays and records.';
  $('chooseVoice').disabled=!file;$('timing').hidden=$('pairPlay').hidden=true;
@@ -2447,7 +2503,7 @@ $('mixFile').onchange=e=>{const f=e.target.files[0];if(f){queueSongs=[];change(f
 $('chooseVoice').onclick=()=>$('voiceFile').click();
 $('voiceFile').onchange=e=>{const f=e.target.files[0];if(f)analyzeStem(f);e.target.value=''};
 $('detach').onclick=()=>resetGuide({name:$('mixName').textContent});
-$('useStem').onchange=()=>{$('sing').disabled=!!guide&&$('useStem').checked;$('kind').textContent=$('sing').disabled?'VOCAL SYNC':'LOCAL AUDIO'};
+$('useStem').onchange=()=>{$('sing').disabled=!!guide&&$('useStem').checked;$('kind').textContent=$('sing').disabled?'VOCAL SYNC':trackLabel()};
 $('pairPlay').onclick=()=>{music.currentTime=0;openDesk(false);start()};
 async function analyzeStem(file){
  if(!url)return;
