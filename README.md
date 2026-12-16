@@ -1,4 +1,14 @@
-# VESPER V12 · Origin
+# VESPER V13 · Cinematic
+
+[Launch V13](https://holbizmetrics.github.io/vesper/cinematic.html) · [Download V13 with both songs](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V13.zip)
+
+Select **Studio · V13 → Rendering** during playback. Cinematic is the initial setting. Classic restores V12 styling and reduces rendering work. Your browser remembers the last selection when local storage is available.
+
+Cinematic refines the existing animated 3D model with a sculpted face, porcelain highlights, darker reflective metal, articulated shoulder pistons, ceramic shoulder plates, wiring and independent finger motion. It approximates surface reflections and contact shading in real time. A hardware-accelerated WebGL 2 browser is recommended.
+
+Use **Avatar** for a close-up or **Concert** for the stage. Solar Eclipse opens first. Click the title next to Play for This Is the Moment — Techno Overdrive. The V13 ZIP contains a single HTML file with both tracks embedded.
+
+## VESPER V12 · Origin
 
 [Launch Origin](https://holbizmetrics.github.io/vesper/origin.html) · [Download V12](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V12.zip)
 
