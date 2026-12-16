@@ -1,4 +1,10 @@
-# VESPER V15.1 · Apotheosis Mirror
+# VESPER V15.2 · Apotheosis
+
+[Play V15.2](https://holbizmetrics.github.io/vesper/apotheosis-gaze.html) · [Explore the eye study](https://holbizmetrics.github.io/vesper/eye-study.html) · [Download V15.2 with both songs](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V15.2.zip)
+
+The study compares socket and brow shading, the portrait texture, facial contours and the articulated eyelids across three fixed poses. The new version retains Mirror calibration and both songs.
+
+## VESPER V15.1 · Apotheosis Mirror
 
 [Open V15.1](https://holbizmetrics.github.io/vesper/apotheosis-mirror.html) · [Download V15.1 with both songs](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V15.1.zip)
 

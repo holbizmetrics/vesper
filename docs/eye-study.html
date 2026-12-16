@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vesper · Eye study</title>
+<style>
+*{box-sizing:border-box}body{background:#0e0c0c;color:#f8eee4;font:16px/1.5 system-ui;margin:auto;width:min(94%,1420px);padding:1.5em 0 5em}header,nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center}header{justify-content:space-between;padding-bottom:20px;border-bottom:1px solid #42352e}header b,figcaption{font:600 12px monospace;letter-spacing:.1em;color:#f3b87e;text-transform:uppercase}a{color:#ffbe87;text-underline-offset:4px}h1,h2{font:normal clamp(38px,5vw,72px)/1.1 Georgia;margin:32px 0 12px}h2{font-size:32px}p{max-width:78ch;color:#cfc4bc;margin:12px 0 20px}nav{position:sticky;top:0;padding:10px 0;background:#0e0c0cf5}button{font:inherit;font-size:14px;padding:8px 16px;border-radius:24px;background:#191616;color:#eee;border:1px solid #534439;cursor:pointer}button[aria-pressed=true]{background:#ffc088;color:#21150b}button:hover{border-color:#ffb680}section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}figure{margin:0}figcaption{padding:8px 0}img{display:block;width:100%;aspect-ratio:2;object-fit:contain;background:#080707;border-radius:5px}small{color:#b6a99d}details{margin-top:18px}summary{cursor:pointer;color:#ffc088}details img{max-width:800px;aspect-ratio:auto;margin-top:12px}@media(max-width:650px){section{grid-template-columns:1fr}nav{gap:5px}button{font-size:13px;padding:7px 11px}}
+</style>
+<header><b>V E S P E R　/　15.2</b><a href="apotheosis-gaze.html">Play V15.2 ↗</a></header>
+<h1>What shapes her gaze?</h1>
+<p>Look just above the glowing slit. The dark arch stays in place when the lids close. The original portrait carries a second, painted eyelid crease.</p>
+<nav aria-label="Pose"><button data-p="front">Half-closed</button><button data-p="turn">Turned</button><button data-p="blink">Blink</button></nav>
+<section id="result"></section>
+<details><summary>Original V1 reference</summary><img src="study15/origin.jpg" alt="Vesper’s original portrait on stage"></details>
+<h2>Two overlapping shadows</h2>
+<p>These four renders share a camera, pose, light and eye aperture. Removing the socket shadow brightens the lid most. Even with both shadows off, the upper arc remains.</p>
+<section id="shadows"></section>
+<p>In the half-closed view, a fixed patch above the left eye measured 74 out of 255 in V15.1, 93 without socket shading, 84 without brow shading and 106 without either.</p>
+<small>Mean Rec. 709 luma of the 66 × 28 pixel patch starting at (333, 238) in each 1000 × 500 crop.</small>
+<h2>Where the arc comes from</h2>
+<p>Each test below changes one part of V15.1. Smoothing the portrait crease has the clearest effect on the arc. Changing the live eyelid moves the glowing edge. Shallowing the socket softens the ridge in the turned view.</p>
+<section id="shape"></section>
+<h2>What stayed</h2>
+<p>V15.2 retains about 40% of each shadow, blends the old crease into the surrounding skin and slightly raises the centre of the live lid. The amber light, blink controls, stage framing and wings retain their V15.1 settings.</p>
+<small>Fixed Chromium renders from the 3D character pass, before the stage glow and post-processing. Select an image for the full crop.</small>
+<script>
+const labels={base:'V15.1 · Original',soft:'V15.2 · Refined',socket:'Socket shading off',brow:'Brow shading off',both:'Both off',curve:'Live lid curve only',relief:'Shallower sockets only',fabric:'Portrait crease softened only'};
+for(const [id,keys] of Object.entries({result:['base','soft'],shadows:['base','socket','brow','both'],shape:['base','curve','relief','fabric']})){
+ document.getElementById(id).innerHTML=keys.map(k=>'<figure><figcaption>'+labels[k]+'</figcaption><a><img data-key="'+k+'"></a></figure>').join('')
+}
+function show(p){
+ for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.p===p);
+ for(const i of document.querySelectorAll('[data-key]')){i.alt=labels[i.dataset.key]+' · '+p;i.parentElement.href=i.src='eyes152/'+i.dataset.key+'-'+p+'.png'}
+}
+for(const b of document.querySelectorAll('button'))b.onclick=()=>show(b.dataset.p);
+show('front')
+</script></html>
