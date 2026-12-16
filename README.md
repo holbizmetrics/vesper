@@ -1,5 +1,7 @@
 # VESPER · Avatar Studio
 
+[Launch VESPER](https://holbizmetrics.github.io/vesper/) · [Download V8](https://github.com/holbizmetrics/vesper/releases/download/v8.0.0/Vesper-V8.zip) · [Download all eight versions](https://github.com/holbizmetrics/vesper/releases/download/v8.0.0/Vesper-Collection.zip)
+
 A music visualizer and camera-controlled 3D performer. Start the demo with Play, or use **Load audio** to choose music on your device.
 
 ## Run locally
