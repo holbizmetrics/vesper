@@ -1,4 +1,12 @@
-# VESPER V14 · Rebirth framing study
+# VESPER V15 · Apotheosis
+
+[Play V15](https://holbizmetrics.github.io/vesper/apotheosis.html) · [Compare the renders](https://holbizmetrics.github.io/vesper/apotheosis-study.html) · [Download the standalone ZIP](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V15.zip)
+
+Apotheosis preserves the Rebirth framing and both songs. It refines eye and lip lighting, layers the armour around a smaller reactor and adds warm haze. In Camera Mode 1, your tracked face takes priority over a vocal guide. The guide resumes when tracking fades.
+
+Extract the ZIP and open Vesper-V15.html for standalone playback. Use the hosted page for camera access.
+
+## VESPER V14 · Rebirth framing study
 
 [Open Rebirth](https://holbizmetrics.github.io/vesper/rebirth.html) · [Download the standalone ZIP](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-Rebirth-Study.zip) · [Compare V1, V13 and Rebirth](https://holbizmetrics.github.io/vesper/rebirth-comparison.png)
 
