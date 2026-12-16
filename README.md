@@ -1,4 +1,10 @@
-# VESPER V13 · Cinematic
+# VESPER V14 · Rebirth framing study
+
+[Open Rebirth](https://holbizmetrics.github.io/vesper/rebirth.html) · [Download the standalone ZIP](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-Rebirth-Study.zip) · [Compare V1, V13 and Rebirth](https://holbizmetrics.github.io/vesper/rebirth-comparison.png)
+
+The study preserves the original experimental framing and effects. Use **Studio → Concert shot** to switch between Rebirth and Wide. Both songs are included.
+
+## VESPER V13 · Cinematic
 
 [Launch V13](https://holbizmetrics.github.io/vesper/cinematic.html) · [Download V13 with both songs](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V13.zip)
 
