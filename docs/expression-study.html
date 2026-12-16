@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vesper · Expression study</title>
+<style>
+*{box-sizing:border-box}body{background:#0e0c0c;color:#f8eee4;font:16px/1.5 system-ui;margin:auto;width:min(94%,1420px);padding:1.5em 0 5em}header,nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center}header{justify-content:space-between;padding-bottom:20px;border-bottom:1px solid #42352e}header b,figcaption{font:600 12px monospace;letter-spacing:.1em;color:#f3b87e;text-transform:uppercase}a{color:#ffbe87;text-underline-offset:4px}h1,h2{font:normal clamp(38px,5vw,72px)/1.1 Georgia;margin:32px 0 12px}h2{font-size:32px}p{max-width:78ch;color:#cfc4bc;margin:12px 0 20px}nav{position:sticky;top:0;padding:10px 0;background:#0e0c0cf5}button{font:inherit;font-size:14px;padding:8px 16px;border-radius:24px;background:#191616;color:#eee;border:1px solid #534439;cursor:pointer}button[aria-pressed=true]{background:#ffc088;color:#21150b}button:hover{border-color:#ffb680}section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}figure{margin:0}figcaption{padding:8px 0}img{display:block;width:100%;aspect-ratio:760/820;object-fit:contain;background:#080707;border-radius:5px}small{color:#b6a99d}details{margin-top:18px}summary{cursor:pointer;color:#ffc088}details img{max-width:800px;aspect-ratio:auto;margin-top:12px}@media(max-width:650px){section{grid-template-columns:1fr}nav{gap:5px}button{font-size:13px;padding:7px 11px}}
+</style>
+<style>
+section{max-width:1080px;margin:auto}body{max-width:1130px}#note{min-height:3em;margin:10px 0}nav{position:static}figcaption{letter-spacing:.06em}img{max-height:65vh}details img{max-height:none}button{padding:6px 13px}h1{font-size:clamp(38px,5vw,60px)}@media(max-width:750px){section{grid-template-columns:1fr 1fr;gap:8px}figcaption{font-size:10px}#note{min-height:6em}nav{gap:5px}button{padding:6px 10px}}
+</style>
+<header><b>V E S P E R　/　15.3</b><a href="apotheosis-expression.html">Play V15.3 ↗</a></header>
+<h1>What moves with her?</h1>
+<nav aria-label="Expression"></nav>
+<p id=note aria-live=polite></p>
+<section id=paired></section>
+<h2>Isolating the portrait</h2>
+<p>Both tests below use V15.2. On the left, the moving lips, mouth interior, nostrils and eye surfaces are hidden. On the right, a plain face material replaces the portrait while articulation and lighting stay on. Select any image to see the full crop.</p>
+<section id=tests></section>
+<h2>What changed</h2>
+<p>V15.3 samples nearby cheek colour to cover the original mouth and nostrils. Small shadows follow each mouth corner, the lower lip and the nostril openings. Softer ridges beneath the nose reduce the two vertical highlights that survived the plain-material test.</p>
+<p>The eyebrow texture moves over a wider area to limit stretching. The eyes, jaw motion, panel seams and stage choreography use the V15.2 settings.</p>
+<details><summary>Original V1 reference</summary><img src="study15/origin.jpg" alt="Vesper on stage"></details>
+<small>Eight fixed rig poses in Chromium. The camera and light stay fixed. The last pose turns the head 34 degrees. These are character renders before the stage effects. Exaggerated poses expose texture seams and do not measure webcam tracking accuracy.</small>
+<script>
+const poses=[
+['purse','Pucker','Look outside the narrowed lips. A broad vertical band runs down from the nose in V15.2. The two fine highlights inside it also appear on the plain material.'],
+['rest','Rest','Compare the shadow beneath the lower lip and the spot of light on the chin.'],
+['smile','Smile','Follow the raised corners. The shadow in V15.3 moves with the smile.'],
+['frown','Frown','One corner drops farther than the other. Compare the dark edge at each tip.'],
+['flare','Nostril flare','Switch between Rest and Nostril flare. The V15.2 portrait keeps a dark shelf beneath the nose as the openings move outward.'],
+['brow','Raised brows','Compare with Rest. The brows already moved in V15.2. The revised mapping lets the surrounding skin move with them.'],
+['jaw','Open jaw','Watch where the chin highlight goes. It stretches with the jaw in V15.2. The silhouette remains the same in both versions.'],
+['turn','Head turn','A wide mouth, lifted brows and flared nostrils in three-quarter view reveal how the lip edge sits against the cheek.']];
+for (const [id,items] of [['paired',[['base','V15.2 · Gaze'],['next','V15.3 · Expression']]],['tests',[['skin','Moving parts hidden'],['neutral','Plain face material']]]]){
+ document.getElementById(id).innerHTML=items.map(([k,label])=>'<figure><figcaption>'+label+'</figcaption><a><img data-key="'+k+'" alt="'+label+'"></a></figure>').join('')
+}
+for(const [k,label,desc] of poses){
+ const b=document.createElement('button');b.textContent=label;document.querySelector('nav').append(b);
+ b.onclick=()=>{
+ for(const x of document.querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);
+ document.getElementById('note').textContent=desc;
+ for(const i of document.querySelectorAll('[data-key]'))i.src=i.parentElement.href='expression153/'+i.dataset.key+'-'+k+'.webp'
+ }
+}
+document.querySelector('button').click()
+</script></html>

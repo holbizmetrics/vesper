@@ -1,4 +1,10 @@
-# VESPER V15.2 · Apotheosis
+# VESPER V15.3 · Expression
+
+[Play V15.3](https://holbizmetrics.github.io/vesper/apotheosis-expression.html) · [Compare eight expressions](https://holbizmetrics.github.io/vesper/expression-study.html) · [Download V15.3 with both songs](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V15.3.zip)
+
+Compare the moving face with its underlying portrait and a plain material. Start with **Pucker**, then switch between **Rest** and **Nostril flare**. V15.3 softens fixed shadows and reflections, ties contact shadows to the animated mouth and nose, and reduces stretching at the brows.
+
+## VESPER V15.2 · Apotheosis
 
 [Play V15.2](https://holbizmetrics.github.io/vesper/apotheosis-gaze.html) · [Explore the eye study](https://holbizmetrics.github.io/vesper/eye-study.html) · [Download V15.2 with both songs](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V15.2.zip)
 
