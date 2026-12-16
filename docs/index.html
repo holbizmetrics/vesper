@@ -1,10 +1,10 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>VESPER — Concert visualizer</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>VESPER V9 — Vocal Sync</title>
 <style>
 *{box-sizing:border-box}body{background:#060607;color:white;margin:0;font:14px Arial,sans-serif;overflow:hidden;color-scheme:dark}canvas,body:before{position:fixed;inset:0;width:100%;height:100%}body:before{content:"";z-index:1;background:linear-gradient(#04040688,transparent 18%,transparent 69%,#030305dd 97%);pointer-events:none}header,footer{position:fixed;left:4%;right:4%;z-index:2;transition:opacity .45s}header,.row,button,.tools{display:flex;align-items:center}header{top:4%;gap:12px}b{font-size:17px;letter-spacing:6px;margin-right:auto}button{font:inherit;font-weight:500;cursor:pointer;justify-content:center;color:inherit;border:0;background:none;gap:9px;height:42px;padding:0 10px;border-radius:40px}button:hover{background:#ffffff24}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}#load{border:1px solid #fff5;padding:0 19px;background:#14141466;backdrop-filter:blur(14px)}#load:hover{border-color:white}footer{bottom:5%}.row{gap:19px}#play{width:64px;height:64px;background:#ffae64;color:#150a03;flex:none;box-shadow:0 0 36px #ff842528}#play:hover{background:#ffd4a1}#play svg{fill:currentColor;width:25px;height:25px}small{display:flex;align-items:center;gap:9px;color:#ffc184;letter-spacing:2px;font:600 10px Arial}#song{font-size:clamp(19px,2vw,30px);margin-top:6px;letter-spacing:-.6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.info{min-width:0;margin-right:auto}.tools{gap:6px}.timeline{margin-top:22px;gap:16px;font:12px monospace;color:#eee}input{appearance:none;background:linear-gradient(to right,#ffb66e var(--v),#ffffff42 var(--v)) center/100% 3px no-repeat;height:22px;cursor:pointer;margin:0;width:86px}input::-webkit-slider-thumb{appearance:none;background:#ffbe80;width:10px;height:10px;border-radius:50%}#seek{flex:1;min-width:0}#demo{color:#ffc184;font-size:12px}[hidden]{display:none!important}.quiet header,.quiet footer,.quiet:before{opacity:0}.quiet{cursor:none}.quiet button,.quiet input{pointer-events:none}#msg{position:fixed;top:17%;left:50%;transform:translateX(-50%);z-index:3;background:#100d0cee;padding:14px 22px;border-radius:25px;text-align:center}#fx[aria-pressed=true]{color:#ffae64}.tools i{height:22px;border-left:1px solid #fff4;margin:0 10px}
 @media(max-width:660px){header{gap:3px}b{font-size:13px;letter-spacing:3px}#load{padding:0 11px;font-size:12px}#volume,.tools i{display:none}.row{gap:9px}#play{width:50px;height:50px}.tools{gap:0}.tools button{padding:0 6px}header button{padding:0 7px}header>svg{width:27px!important}small{letter-spacing:1px;font-size:9px}}
 @media(max-height:480px){.timeline{margin-top:4px}#play{width:44px;height:44px}header{top:2%}footer{bottom:2%}}
 #classic{font-size:12px;border:1px solid #ffffff38;height:34px} @media(max-width:540px){#classic{position:fixed;top:12%;left:4%}} </style>
-<style>
+</style><style>
 #studioBtn{background:#ffba7d20;color:#ffd7b0;font-size:13px}
 #desk{position:fixed;z-index:8;top:4%;right:3%;width:min(360px,94vw);max-height:91vh;overflow:auto;background:linear-gradient(140deg,#28201dfc,#100e10fc);border:1px solid #ffffff35;border-radius:21px;padding:20px;box-shadow:0 18px 65px #000b;cursor:auto}
 #desk button,#desk select,#desk input,#desk textarea,#desk a{pointer-events:auto;cursor:pointer}
@@ -24,12 +24,806 @@
 #desk .pair>*{flex:1}
 @media(max-width:760px){#save,header>svg,#load svg{display:none}header{gap:1px}header b{letter-spacing:2px;font-size:11px}#studioBtn{padding:0 9px}#classic{position:fixed;top:11%;left:4%}#desk{top:2%}}
 </style>
-<aside id=desk hidden aria-label="Performance studio">
+<script type="text/plain" id=lipWorker>/* HeadAudio 1.1.0 • modules bundled for offline analysis
+MIT License
+
+Copyright (c) 2025 Mika Suominen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+
+// Audio parameters
+const AUDIO_SAMPLE_RATE = 16000; // Sample rate used in downsampling and processing. (16000)
+const AUDIO_DOWNSAMPLE_FILTER_N = 32; // Number of taps per phase
+const AUDIO_DOWNSAMPLE_PHASE_N = 64; // Number of fractional phases
+const AUDIO_PREEMPHASIS_ENABLED = true; // Apply pre-emphasis to boost higher frequencies. (true)
+const AUDIO_PREEMPHASIS_ALPHA = 0.97; // Pre-emphasis alpha. (0.97)
+
+// MFCC parameters
+const MFCC_SAMPLES_N = 512; // Number of samples per feature vector. (512)
+const MFCC_SAMPLES_HOP = 256; // Number of sample hops, If the same as MFCC_SAMPLES_N, no overlap. (256)
+
+const MFCC_COEFF_N = 12; // The number of MFCC coefficients ignoring log energy c0 and possible deltas. (12)
+const MFCC_MEL_BANDS_N = 40; // The number of Mel bands. (40)
+const MFCC_LIFTER = 22; // Lifter parameter. (22)
+
+const MFCC_DELTAS_ENABLED = false; // Calculate and include MFCC deltas. (false)
+const MFCC_DELTA_DELTAS_ENABLED = false; // Calculate and include MFCC delta-deltas. Requires that MFCC_DELTAS_ENABLED is true. (false)
+const MFCC_COEFF_N_WITH_DELTAS = MFCC_COEFF_N * (MFCC_DELTAS_ENABLED ? (MFCC_DELTA_DELTAS_ENABLED ? 3 : 2 ) : 1); // Derived constant
+
+const MFCC_COMPRESSION_ENABLED = true; // If true, apply tanh compression. (true)
+const MFCC_COMPRESSION_TANH_R = 1.0; // Tanh compression range. (1.0)
+
+// Model parameters
+const MODEL_VISEMES_N = 15; // The number of visemes (15)
+const MODEL_VISEME_SIL = 14; // Silence viseme ID (14)
+
+// Binary record, 
+// NOTE: Field offsets in bytes and lengths in 32-bit floats
+const RECORD_HEADER_OFFSET = 0;
+const RECORD_HEADER_LEN = 2;
+const RECORD_MU_OFFSET = RECORD_HEADER_LEN * 4;
+const RECORD_MU_LEN = MFCC_COEFF_N_WITH_DELTAS;
+const RECORD_SIGMAINVLOWER_OFFSET = RECORD_MU_OFFSET + RECORD_MU_LEN * 4;
+const RECORD_SIGMAINVLOWER_LEN = MFCC_COEFF_N_WITH_DELTAS * (MFCC_COEFF_N_WITH_DELTAS + 1) / 2;
+const RECORD_OFFSET = RECORD_SIGMAINVLOWER_OFFSET + RECORD_SIGMAINVLOWER_LEN * 4;
+const RECORD_LEN = RECORD_HEADER_LEN + RECORD_MU_LEN + RECORD_SIGMAINVLOWER_LEN;
+
+
+/**
+* Fixed-size ring buffer.
+*
+* @class 
+* @author Mika Suominen
+*/
+class RingBuffer {
+
+  /**
+  * Create a new RingBuffer of given capacity.
+  * 
+  * @constructor
+  * @param {number} capacity Maximum number of items the buffer can hold
+  * @param {function} [fn=undefined] Populate items
+  * @param {function} [full=false] If true, init as full.
+  */
+  constructor(capacity, fn=undefined, full=false) {
+    
+    this.buf = Array.from({ length: capacity }, fn );
+    
+    this.capacity = capacity;
+    this.head = 0; // Index of oldest element
+    this.tail = 0; // Index of next write
+    this.count = full ? capacity : 0; // Number of valid elements
+  }
+
+  /**
+   * Add item.
+   * 
+   * @param {any} item
+   */
+  add(item) {
+    const c = this.capacity;
+    this.buf[this.tail] = item;
+    this.tail = (this.tail + 1) % c;
+
+    if (this.count < c) {
+      this.count++;
+    } else {
+      this.head = (this.head + 1) % c;
+    }
+  }
+
+  /**
+   * Allocate the next item and advance.
+   * 
+   * @return {any} Reference to the new allocated item.
+   */
+  allocate() {
+    const c = this.capacity;
+    const item = this.buf[this.tail];
+    this.tail = (this.tail + 1) % c;
+
+    if (this.count < c) {
+      this.count++;
+    } else {
+      this.head = (this.head + 1) % c;
+    }
+
+    return item;
+  }
+
+  /**
+   * Check if at least N unread (latest) items are available
+   * since the last successful `getLatestN()` call.
+   *
+   * @param {number} N Number of items to check for availability
+   * @returns {boolean} If `true`, N items are available.
+   */
+  isAvailable(N) {
+    return this.count >= N;
+  }
+
+  /**
+   * Check if the ring buffer is full.
+   *
+   * @returns {boolean} If `true`, the buffer is full.
+   */
+  isFull() {
+    return this.count === this.capacity;
+  }
+
+  /**
+   * Get reference to the first item.
+   *
+   * @param {number} [pos=0] Position relative to the head
+   * @return {any} Item.
+   */
+  getHead(pos=0) {
+    const c = this.capacity;
+    const index = (this.head + (pos % c) + c) % c;
+    return this.buf[index];
+  }
+
+  /**
+   * Get reference to the last item.
+   *
+   * @param {number} [pos=0] Position relative to the tail
+   * @return {any} Item.
+   */
+  getTail(pos=0) {
+    const c = this.capacity;
+    const index = (this.tail + ((pos-1) % c) + c) % c;
+    return this.buf[index];
+  }
+
+  /**
+   * Copy the latest items into a provided pre-allocated buffer.
+   * The number of items to fetch is (out.length). After reading,
+   * the count of valid items will be (out.length - hop).
+   *
+   * @param {any[]} out Preallocated array to fill with items
+   * @param {number} [hop=null] Hop size [0,out.length]. If null, don't update status.
+   * @return {any[]|null} Input array of null if not enough items.
+   */
+  getLatest(out, hop=null) {
+    const N = out.length;
+    if ( N > this.count ) return null;
+
+    // Calculate the starting index
+    const c = this.capacity;
+    this.head = (this.head + (this.count - N) ) % c;
+    for (let i = 0; i < N; i++) {
+      const idx = (this.head + i) % c;
+      out[i] = this.buf[idx];
+    }
+
+    // Update status
+    if ( hop !== null && hop >= 0 && hop <= N ) { 
+      this.head = (this.head + hop ) % c;
+      this.count = N - hop;
+    }
+
+    return out;
+  }
+
+  /**
+  * Clear the buffer.
+  * 
+  * @param {number} [cnt=0] Number of items to leave.
+  */
+  clear( cnt = 0 ) {
+    this.count = cnt;
+    this.tail = (this.head + cnt) % this.capacity;
+  }
+
+}
+
+
+
+
+
+/**
+* MIT License
+*
+* Copyright (c) 2025 Mika Suominen
+*
+* Permission is hereby granted, free of charge, to any person obtaining a copy
+* of this software and associated documentation files (the "Software"), to deal
+* in the Software without restriction, including without limitation the rights
+* to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+* copies of the Software, and to permit persons to whom the Software is
+* furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in all
+* copies or substantial portions of the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+* IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+* FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+* LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+* OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+* SOFTWARE.
+*/
+
+/**
+* Calculate mel-frequency cepstral coefficients (MFCC)
+*
+* @class 
+* @author Mika Suominen
+*/
+
+class MFCC {
+
+  /**
+  * @typedef {Float32Array} Block Block of audio samples
+  * @typedef {Float32Array} MFCC MFCC feature vector, 12 features
+	*/
+
+  /**
+	* Creates an instance of the class.
+	*
+  * @constructor
+	*/
+  constructor(options) {
+
+    // Options
+    const o = Object.assign({
+      speakerMeanHz:150
+    }, options || {});
+
+    // FFT
+    this.cossin = this._buildCosSin();
+    this.bitrev = this._buildBitrev();
+    this.spectrum = new Float32Array(2 * MFCC_SAMPLES_N);  // Complex spectrum
+
+    // MFCC
+    this.powerSpec = new Float32Array( MFCC_SAMPLES_N / 2);
+    this.melFilters = Array.from({ length: MFCC_MEL_BANDS_N }, () => new Float32Array(MFCC_SAMPLES_N / 2) );
+    this._buildMelFilterbank(o.speakerMeanHz);
+    this.melEnergies = new Float32Array(MFCC_MEL_BANDS_N);
+    this.hamming = this._buildWindowHamming();
+    this.dctMatrix = this._buildDCTMatrix();
+    this.lifter = this._buildLifter();
+
+  }
+
+  // Precompute cos/sin table
+  _buildCosSin() {
+    const t = new Float32Array(2 * MFCC_SAMPLES_N);
+    const theta = (-2 * Math.PI) / MFCC_SAMPLES_N;
+    for (let i = 0; i < MFCC_SAMPLES_N; i++) {
+      const phase = theta * i;
+      t[2 * i] = Math.cos(phase);
+      t[2 * i + 1] = Math.sin(phase);
+    }
+    return t;
+  }
+
+  // Precompute bit-reversal indices
+  _buildBitrev() {
+    const bitrev = new Uint32Array(MFCC_SAMPLES_N);
+    const bits = Math.log2(MFCC_SAMPLES_N);
+    for (let i = 0; i < MFCC_SAMPLES_N; i++) {
+      let j = 0;
+      for (let k = 0; k < bits; k++) {
+        j = (j << 1) | ((i >> k) & 1);
+      }
+      bitrev[i] = j;
+    }
+    return bitrev;
+  }
+
+  // Perform in-place radix-2 Cooley–Tukey FFT on real input
+  // Note: Includes hamming window
+  _hammingAndFFT(realInput) {
+    const cossin = this.cossin;
+    const bitrev = this.bitrev;
+    const hamming = this.hamming;
+    const spectrum = this.spectrum;
+
+    // Preload input directly into bit-reversed order
+    // Apply hamming window in the same loop
+    for (let i = 0; i < MFCC_SAMPLES_N; i++) {
+      const idx = bitrev[i];
+      spectrum[2 * idx] = realInput[i] * hamming[i];
+      spectrum[2 * idx + 1] = 0.0;
+    }
+
+    // Iterative radix-2 FFT
+    for (let i = 1; i < MFCC_SAMPLES_N; i <<= 1) {
+      const step = i << 1;
+      const delta = MFCC_SAMPLES_N / step;
+
+      for (let k = 0; k < i; k++) {
+        const twBase = 2 * (k * delta);
+        const tw_r = cossin[twBase];
+        const tw_i = cossin[twBase + 1];
+
+        for (let j = k; j < MFCC_SAMPLES_N; j += step) {
+          const i0 = j << 1;
+          const i1 = (j + i) << 1;
+
+          const s0_r = spectrum[i0];
+          const s0_i = spectrum[i0 + 1];
+          const s1_r = spectrum[i1];
+          const s1_i = spectrum[i1 + 1];
+
+          const v1_r = s1_r * tw_r - s1_i * tw_i;
+          const v1_i = s1_r * tw_i + s1_i * tw_r;
+
+          spectrum[i0] = s0_r + v1_r;
+          spectrum[i0 + 1] = s0_i + v1_i;
+          spectrum[i1] = s0_r - v1_r;
+          spectrum[i1 + 1] = s0_i - v1_i;
+        }
+      }
+    }
+  }
+
+  // Pre-compute Hamming window
+  _buildWindowHamming() {
+    return Float32Array.from({ length: MFCC_SAMPLES_N }, (_, i) =>
+      0.54 - 0.46 * Math.cos((2 * Math.PI * i) / (MFCC_SAMPLES_N - 1))
+    );
+  }
+
+  // Pre-compute Mel filter banks
+  _buildMelFilterbank(f0 = 150) {
+    const filters = this.melFilters;
+
+    // Reference values
+    const f0_ref = 150; // average adult reference
+    const warp = Math.min(Math.max(f0 / f0_ref, 0.6), 1.8); // smooth limit
+
+    // Frequency range
+    const lowFreq = 30;
+    const highFreq = 7800;
+
+    // Mel scale conversion functions
+    const mel = f => 2595 * Math.log10(1 + f / 700);
+    const melInv = m => 700 * (Math.pow(10, m / 2595) - 1);
+
+    const melLow = mel(lowFreq);
+    const melHigh = mel(highFreq);
+
+    // Generate warped mel points
+    const melRange = melHigh - melLow;
+    const melPoints = Float32Array.from({ length: MFCC_MEL_BANDS_N + 2 }, (_, i) => {
+      const m = melLow + (melRange / (MFCC_MEL_BANDS_N + 1)) * i;
+      // Warp the mel scale — higher f0 expands, lower compresses
+      const mWarped = melLow + (m - melLow) * warp;
+      return melInv(mWarped);
+    });
+
+    const bin = melPoints.map(f => Math.floor((f / AUDIO_SAMPLE_RATE) * MFCC_SAMPLES_N));
+
+    // Build triangular filters
+    for (let i = 0; i < MFCC_MEL_BANDS_N; i++) {
+      const fbank = filters[i];
+      for (let k = bin[i]; k < bin[i + 1]; k++)
+        fbank[k] = (k - bin[i]) / (bin[i + 1] - bin[i]);
+      for (let k = bin[i + 1]; k < bin[i + 2]; k++)
+        fbank[k] = (bin[i + 2] - k) / (bin[i + 2] - bin[i + 1]);
+    }
+  }
+
+  // Precompute DCT matrix
+  _buildDCTMatrix() {
+    const mat = [];
+    const scale = Math.sqrt(2 / MFCC_MEL_BANDS_N);
+    for (let i = 0; i <= MFCC_COEFF_N; i++) {
+      const row = new Float32Array(MFCC_MEL_BANDS_N);
+      for (let j = 0; j < MFCC_MEL_BANDS_N; j++) {
+        row[j] = scale * Math.cos((Math.PI * i * (j + 0.5)) / MFCC_MEL_BANDS_N);
+      }
+      mat.push(row);
+    }
+    return mat;
+  }
+
+  // Pre-compute lifter coefficients, C0 skipped
+  _buildLifter() {
+    const lifter = new Float32Array(MFCC_COEFF_N);
+    for (let i = 1; i <= MFCC_COEFF_N; i++) {
+      lifter[i-1] = 1 + (MFCC_LIFTER / 2) * Math.sin((Math.PI * i) / MFCC_LIFTER);
+    }
+    return lifter;
+  }
+
+  /**
+  * Update options.
+  * 
+  * @param {object} options Options
+  */
+  update(options) {
+    for (const name in options) {
+      if ( name === "speakerMeanHz" ) {
+        const value = options[name];
+        this._buildMelFilterbank(value);
+      }
+    }
+  }
+
+  /**
+	* Compute MFCC feature vector.
+	* 
+	* @param {Block} block Sample block
+  * @param {MFCC} [out] Pre-allocated MFCC feature vector (12 features, excluding log energy)
+	* @return {Object} Log energy and the mfcc feature vector { le, mfcc }
+	*/
+  compute(block, out) {
+
+    const N2 = MFCC_SAMPLES_N / 2;
+
+    // Hamming window + FFT, output will be in this.spectrum
+    this._hammingAndFFT(block);
+
+    // Compute power spectrum (first N/2 bins)
+    const spectrum = this.spectrum;
+    const power = this.powerSpec;
+    let totalEnergy = 0;
+    for (let k = 0; k < N2; k++) {
+      const re = spectrum[2 * k];
+      const im = spectrum[2 * k + 1];
+      power[k] = (re * re + im * im) / MFCC_SAMPLES_N; // Note: normalize by N
+      totalEnergy += power[k];
+    }
+
+    // Log energy
+    const le = Math.log10(totalEnergy + 1e-10);
+
+    // Apply Mel filters
+    const filters = this.melFilters;
+    const energies = this.melEnergies;
+    for (let m = 0; m < MFCC_MEL_BANDS_N; m++) {
+      const f = filters[m];
+      const len = f.length;
+      let sum = 0;
+      for (let k = 0; k < len; k++) {
+        sum += power[k] * f[k];
+      }
+      energies[m] = Math.log10(sum + 1e-10);
+    }
+
+    // DCT + lifter to MFCC feature vector
+    const dct = this.dctMatrix;
+    const mfcc = out || new Float32Array(MFCC_COEFF_N);
+    const lifter = this.lifter;
+    for (let i = 0; i < MFCC_COEFF_N; i++) {
+      const row = dct[i+1];
+      let sum = 0;
+      for (let j = 0; j < MFCC_MEL_BANDS_N; j++) {
+        sum += row[j] * energies[j];
+      }
+      mfcc[i] = sum * lifter[i];
+    }
+
+    return { le, mfcc };
+  }
+
+}
+
+
+
+
+
+
+/**
+* Gaussian prototype model with Mahalanobis classifier.
+* 
+* @class 
+* @author Mika Suominen
+*/
+class Classifier {
+
+	/**
+	* Creates an instance of the class.
+	*
+	* @constructor
+  * @param {object} [options] Initialization data
+	*/
+	constructor(options) {
+
+    // Options
+    const o = Object.assign({
+      silSensitivity: 1.2
+    }, options || {});
+
+    // Model, must be loaded separately
+    this.prototypes = [];
+    this.prototypesN = 0;
+
+    // Pre-allocated diff array and index lookup table
+    this.vectorDiff = new Float32Array(MFCC_COEFF_N_WITH_DELTAS);
+    this.indexSigmaInvLower = this._buildSigmaInvLowerLookup();
+
+    // Predictions
+    this.ringPredictions = new RingBuffer(6, () => MODEL_VISEME_SIL, true);
+    this.counts = Array(MODEL_VISEMES_N).fill(0);
+    this.predictionLast = MODEL_VISEME_SIL;
+    this.silSensitivity = o.silSensitivity;
+
+  }
+
+  // Precompute cos/sin table
+  _buildSigmaInvLowerLookup() {
+    const lookup = Array.from({ length: MFCC_COEFF_N_WITH_DELTAS }, () => new Uint16Array(MFCC_COEFF_N_WITH_DELTAS));
+    let index = 0;
+    for (let i = 0; i < MFCC_COEFF_N_WITH_DELTAS; i++) {
+      for (let j = 0; j <= i; j++) {
+        lookup[i][j] = index;
+        lookup[j][i] = index;
+        index++;
+      }
+    }
+    return lookup;
+  }
+
+  clear() {
+    this.prototypes = [];
+    this.prototypesN = 0;
+  }
+
+  /**
+  * Import a new Gaussian prototype model (binary).
+  * 
+  * @param {Object} data Model event data.
+  */
+  import(data) {
+    
+    // Reset?
+    if ( data?.reset ) {
+      this.clear();
+    }
+
+    // Model
+    const model = data?.model;
+    const N = model?.length || 0;
+
+    // Remove old prototypes
+    const groups = [];
+    for( let i=0; i<N; i++ ) {
+      const p = model[i];
+      if ( p.hasOwnProperty("group") ) {
+        groups.push(p.group);
+      }
+    }
+    if ( groups.length ) {
+      this.prototypes = this.prototypes.filter( x => !groups.includes(x.group) ); 
+    }
+
+    // Add new prototypes
+    for( let i=0; i<N; i++ ) {
+      const p = model[i];
+      this.prototypes.push(p);
+    }
+
+    // Update model parameters
+    this.prototypesN = this.prototypes.length;
+    this.distances = Array(this.prototypesN).fill(Infinity);
+  }
+
+  /**
+  * Update options.
+  * 
+  * @param {object} options Options
+  */
+  update(options) {
+    for (const name in options) {
+      if ( name === "silSentivity" ) {
+        const value = options[name];
+        this.silSensitivity = value;
+      }
+    }
+  }
+
+  /**
+  * Mahalanobis distance for Gaussian prototype.
+  * 
+  * @param {Float32Array} v Feature vector
+  * @param {Float32Array} mu
+  * @param {Float32Array} sigmaInvLower
+  * @return {number} Mahalanobis distance.
+  */
+  distanceMahalanobis(v, mu, sigmaInvLower) {
+
+    let d = 0;
+    const convert = this.indexSigmaInvLower;
+    const diff = this.vectorDiff;
+
+    // Compute diff once
+    for (let i = 0; i < MFCC_COEFF_N_WITH_DELTAS; ++i) {
+      diff[i] = v[i] - mu[i];
+    }
+
+    // Main accumulation loop
+    for (let i = 0; i < MFCC_COEFF_N_WITH_DELTAS; ++i) {
+      const ii = convert[i][i];
+      const diff_i = diff[i];
+      let sum = sigmaInvLower[ii] * diff_i * diff_i;
+
+      // Accumulate symmetric cross terms
+      for (let j = 0; j < i; ++j) {
+        const ij = convert[i][j];
+        sum += 2 * sigmaInvLower[ij] * diff_i * diff[j];
+      }
+
+      d += sum;
+    }
+
+    return d;
+  }
+
+
+	/**
+	* Predict the viseme.
+	* 
+  * NOTE: Distances are rewritten on the subsequent call.
+  * 
+	* @param {Float32Array} vector Feature vector
+	* @return {Object} { viseme, distances }.
+	*/
+	predict(vector) {
+
+    const N = this.prototypesN;
+    
+    // If no model, return null
+    if ( N === 0 ) {
+      return {
+        viseme: null,
+        distances: []
+      };
+    }
+
+    // Calculate Mahalanobis distances
+    const prototypes = this.prototypes;
+    const distances = this.distances;
+    let minD = Infinity; // Distance
+    let minP = 0; // Prototype  
+    for( let i = 0; i < N; i++ ) {
+      const p = prototypes[i];
+      let d = this.distanceMahalanobis(vector, p.mu, p.sigmaInvLower);
+
+      // Silence sensitivity
+      if ( p.viseme === MODEL_VISEME_SIL ) {
+        d /= this.silSensitivity;
+      }
+
+      distances[i] = d;
+      if ( d <= minD ) {
+        minD = d;
+        minP = i;
+      }
+    }
+
+    // Majority vote
+    const ring = this.ringPredictions;
+    const minV = prototypes[ minP ].viseme;
+    ring.add( minV );
+    const M = ring.capacity;
+    const counts = this.counts.fill(0);
+    for( let i=0; i<M; i++ ) {
+      counts[ring.buf[i]]++;
+    }
+    let viseme = 0;
+    let maxCount = 0;
+    for( let i=0; i<MODEL_VISEMES_N; i++ ) {
+      const count = counts[i];
+      if ( count >= maxCount ) {
+        viseme = i;
+        maxCount = count;
+      }
+    }
+
+    // Prediction
+    if ( (viseme === this.predictionLast && viseme === MODEL_VISEME_SIL) ) {
+      viseme = null;
+    } else {
+      this.predictionLast = viseme;
+    }
+
+    return { viseme, distances };
+
+	}
+
+}
+
+
+
+// Analyze unconnected PCM at 16 kHz. One pose every 16 ms.
+self.onmessage=({data:samples})=>{
+ const model=[],buf=Uint8Array.from(atob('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'),c=>c.charCodeAt(0)).buffer;
+ for(let i=0;i<buf.byteLength;i+=RECORD_OFFSET){
+  model.push({viseme:new DataView(buf).getUint8(i+7),mu:new Float32Array(buf,i+RECORD_MU_OFFSET,RECORD_MU_LEN),sigmaInvLower:new Float32Array(buf,i+RECORD_SIGMAINVLOWER_OFFSET,RECORD_SIGMAINVLOWER_LEN)})
+ }
+ const mfcc=new MFCC({}),classifier=new Classifier({silSensitivity:.95});
+ classifier.import({model});classifier.ringPredictions=new RingBuffer(3,()=>14,true);
+ const block=new Float32Array(512),v=new Float32Array(12),n=Math.ceil(samples.length/256);
+ const rms=new Float32Array(n),labels=new Uint8Array(n).fill(14),poses=new Float32Array(n*4);
+ for(let k=0;k<n;k++){
+  let sum=0;
+  for(let j=0;j<512;j++){
+   let i=k*256+j-256,x=samples[i]||0;
+   sum+=x*x;block[j]=x-.97*(samples[i-1]||0)
+  }
+  rms[k]=Math.sqrt(sum/512);
+  mfcc.compute(block,v);
+  for(let j=0;j<v.length;j++)v[j]=Math.tanh(v[j]);
+  labels[Math.max(0,k-1)]=classifier.predict(v).viseme??14;
+ }
+ const sorted=rms.slice().sort(),ref=Math.max(sorted[Math.floor(n*.95)],sorted[n-1]*.09,.00001);
+ const clamp=x=>Math.max(0,Math.min(1,x));
+ // aa E I O U PP SS TH DD FF kk nn RR CH silence
+ const targets=[[1,0,0],[.57,.02,.8],[.31,0,1],[.84,.83,0],[.38,1,0],[0,0,0],[.105,0,.74],[.21,0,.42],[.23,0,.29],[.09,0,.28],[.44,0,.21],[.17,0,.35],[.38,.48,0],[.2,.52,0],[0,0,0]];
+ for(let k=0;k<n;k++){
+  const level=rms[k]/ref,gate=clamp((level-.017)/.085);
+  let id=labels[k];
+  if(id===14&&level>.19)id=10;
+  const [jaw,purse,stretch]=targets[id];
+  poses[4*k]=jaw*gate*(.55+.56*Math.sqrt(clamp(level)));
+  poses[4*k+1]=purse*gate;poses[4*k+2]=stretch*gate;
+  poses[4*k+3]=gate*(id===5?1:id===9?.64:0)
+ }
+ self.postMessage({poses,peak:sorted[n-1]},[poses.buffer])
+}
+</script><aside id=desk hidden aria-label="Performance studio">
 <button id=closeDesk aria-label="Close studio">×</button><h3>Studio</h3>
+<style>
+#desk input[type=checkbox]{appearance:auto;accent-color:#ffb472;flex:none}#desk #duet{margin:14px 0 18px;background:#08070a80;border-radius:15px;padding:14px;border:1px solid #ffb46a42}
+#duet small{margin:0 0 12px;border:none;padding:0}
+#desk #duet button{width:100%;justify-content:flex-start;font-size:13px}
+#duet #voiceStatus,#duet #mixName{overflow-wrap:anywhere;margin:5px 2px 11px}
+#desk #duet #pairPlay{background:#ffb472;color:#140b04;justify-content:center;font-weight:bold}
+#desk #duet #detach{width:auto;font-size:12px;padding:5px 9px}
+#desk button:disabled{opacity:.52;cursor:default}
+#desk .tune{display:grid;grid-template-columns:1fr auto;gap:7px;font-size:13px}
+#desk .tune input{grid-column:1/-1;margin:0;width:100%;height:21px;accent-color:#ffb472;appearance:auto;background:none}
+#desk .tune output,#desk #voiceStatus{color:#ffc18f}
+#desk .tune input::-webkit-slider-thumb{appearance:auto}
+#desk #pairPlay{margin-top:13px}
+#duet #timing p{margin:0 0 8px}
+#desk #timing .pair{margin:5px 0}
+#desk #timing .pair button{justify-content:center;font-size:12px;min-height:28px;padding:5px}
+#desk #jawTest{min-height:5px;background:#ffffff18;overflow:hidden;border-radius:4px}
+#jawTest i{display:block;height:5px;background:#ffb472;transform-origin:left;transform:scaleX(0)}
+</style>
+<section id=duet>
+<small>V9　 /　 VOCAL SYNC</small>
+<button id=chooseMix>1　Load full song</button><input type=file accept="audio/*" id=mixFile hidden>
+<p id=mixName>Only the full song plays and records.</p>
+<button id=chooseVoice disabled>2　Load isolated vocals</button><input type=file accept="audio/*" id=voiceFile hidden>
+<p id=voiceStatus role=status>Use the vocal stem from the same export, including any silence at the start.</p>
+<button id=pairPlay hidden>Play from start</button><div id=timing hidden>
+<div class=pair><label><input type=checkbox id=useStem checked> Lip sync</label><button id=detach>Remove</button></div>
+<label class=tune>Timing <output id=shiftValue>0 ms</output><input id=voiceShift type=range min=-2000 max=2000 step=10 value=0></label>
+<div class=pair><button id=earlier>Earlier</button><button id=zeroShift>Reset</button><button id=later>Later</button></div>
+<p>Adjust the lips without moving the song. Turn lip sync off to use the webcam mouth.</p>
+</div>
+<label class=tune>Mouth opening <output id=jawValue>125%</output><input id=jawGain type=range min=50 max=200 step=5 value=125></label>
+<div id=jawTest aria-hidden=true><i id=jawLevel></i></div>
+
+</section>
 <small>PERFORMANCE</small>
 <label>View<select id=viewMode><option>Concert</option><option>Director</option><option>Avatar</option><option>Green screen</option></select></label>
 <label>World<select id=theme><option>Genesis</option><option>Singularity</option><option>Atlantis</option><option>Inferno</option><option>Eden</option><option>Ascension</option></select></label>
-<label>Sing along<input type=checkbox id=sing></label>
+<label>Estimate vocals from mix<input type=checkbox id=sing></label>
 <label>Raven &amp; armor sequence<input type=checkbox id=raven checked></label>
 <p id=cueText></p>
 <div class=pair><button id=lipCam>Mirror face</button><button id=awaken>Awakening</button></div>
@@ -49,7 +843,7 @@
 <header><svg style="width:39px;height:36px" viewBox="0 0 40 36" fill="none"><path d="M2 4L20 33 38 4H31L20 22 9 4Z M15 4H25L20 12Z" stroke="none" fill="#ffb472"/></svg><b>VESPER</b>
 <button id=classic title="Previous versions" aria-expanded="false">Versions</button><button id=load><svg viewBox="0 0 24 24"><path d="M12 16V3M7 8l5-5 5 5M4 15v5h16v-5"/></svg>Load audio</button>
 <input type=file accept="audio/*" hidden id=file multiple>
-<button id=studioBtn aria-label="Studio" title="Studio">Studio</button><button id=camera aria-label="Camera modes" aria-controls=panel aria-expanded=false title="Camera modes"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="13" height="14" rx="3"/><path d="M15 10l7-4v12l-7-4Z"/></svg></button><button id=save title="Download offline HTML" aria-label="Download offline HTML"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></button>
+<button id=studioBtn aria-label="Studio · V9" title="Studio">Studio · V9</button><button id=camera aria-label="Camera modes" aria-controls=panel aria-expanded=false title="Camera modes"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="13" height="14" rx="3"/><path d="M15 10l7-4v12l-7-4Z"/></svg></button><button id=save title="Download offline HTML" aria-label="Download offline HTML"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></button>
 <button id=full title="Fullscreen (F)" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg></button></header>
 <div id=msg role=status hidden></div>
 <footer><div class=row>
@@ -59,7 +853,7 @@
 <div class=tools><button id=fx title="Reduce motion and light intensity" aria-pressed=false aria-label="Reduced effects"><svg viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button><i></i>
 <button id=mute aria-label="Mute" title="Mute (M)"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path id=waves d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
 <input type=range id=volume aria-label=Volume min=0 max=1 step=.01 value=.75 style="--v:75%"></div></div>
-<div class="row timeline"><span id=now>0:00</span><input id=seek aria-label=Seek type=range min=0 max=1 step=.0001 value=0 style="--v:0%"><span id=end>1:00</span></div></footer><nav hidden id=archive aria-label="Previous versions"><a href=mirror.html>07　Camera original</a><a href=classic.html>01　Classic</a><a href=robot.html>02　3D robot</a><a href=crowd.html>03　Live crowd</a><a href=dj.html>04　DJ</a><a href=pyro.html>05　Pyrotechnics</a><a href=glass.html>06　Breaking glass</a></nav>
+<div class="row timeline"><span id=now>0:00</span><input id=seek aria-label=Seek type=range min=0 max=1 step=.0001 value=0 style="--v:0%"><span id=end>1:00</span></div></footer><nav hidden id=archive aria-label="Previous versions"><a href=avatar.html>08　Avatar Studio</a><a href=mirror.html>07　Camera original</a><a href=classic.html>01　Classic</a><a href=robot.html>02　3D robot</a><a href=crowd.html>03　Live crowd</a><a href=dj.html>04　DJ</a><a href=pyro.html>05　Pyrotechnics</a><a href=glass.html>06　Breaking glass</a></nav>
 <style>#archive{position:fixed;z-index:6;right:4%;top:calc(4% + 48px);background:#100e10f5;border:1px solid #ffffff35;padding:10px;border-radius:16px;max-height:68vh;overflow:auto}#archive a{display:block;padding:11px 18px;text-decoration:none;color:white;cursor:pointer}#archive a:hover{background:#ffffff14;color:#ffb472;border-radius:8px}@media(max-width:600px){#archive{top:21%;left:4%;right:auto}}</style>
 <script>
 const versions=document.getElementById("classic"),historyPanel=document.getElementById("archive");
@@ -125,7 +919,7 @@ art.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABogAAAOtCAIAAAA95HBeAABcZ
 const play=$('play'),seek=$('seek'),vol=$('volume'),stage=$('stage'),ctx=stage.getContext('2d',{alpha:false}),pi=Math.PI,{sin,cos,random}=Math;
 let gain,ac,fft,bins=new Uint8Array(1024),url,timer,toast,low=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function say(s){$('msg').hidden=false;$('msg').textContent=s;clearTimeout(toast);toast=setTimeout(()=>$('msg').hidden=true,3500)}
-function wake(){document.body.classList.remove('quiet');clearTimeout(timer);if(!music.paused||!$('liveCam').hidden)timer=setTimeout(()=>document.body.classList.add('quiet'),3200)}
+function wake(){document.body.classList.remove('quiet');clearTimeout(timer);if(desk.hidden&&(!music.paused||!$('liveCam').hidden))timer=setTimeout(()=>document.body.classList.add('quiet'),3200)}
 onpointermove=e=>{if(e.pointerType==='mouse')wake()};
 async function start(){stopLive();
  if(!ac){ac=new AudioContext();fft=ac.createAnalyser();fft.smoothingTimeConstant=.62;gain=ac.createGain();gain.gain.value=music.muted?0:+vol.value;ac.createMediaElementSource(music).connect(fft).connect(gain);showFX.connect()}
@@ -134,7 +928,7 @@ async function start(){stopLive();
 play.onclick=()=>music.paused?start():music.pause();
 music.onplay=music.onpause=()=>{wake();$('shape').setAttribute('d',music.paused?'M6 4L20 12 6 20Z':'M6 5h4v14H6ZM15 5h4v14h-4Z');play.ariaLabel=music.paused?'Play':'Pause'};
 stage.onclick=()=>{if(document.body.classList.contains('quiet'))wake();else play.click()};
-function change(f){if(!f)queueSongs=[];stopLive();music.pause();if(url)URL.revokeObjectURL(url);url=f?URL.createObjectURL(f):null;glass.scan(f);music.src=url||demoURL;$('song').textContent=f?f.name.replace(/\.[^.]+$/,''):'Solar Eclipse';$('demo').hidden=!f;$('kind').textContent=f?'LOCAL AUDIO':'DEMO TRACK';start()}
+function change(f,autoplay=true){resetGuide(f);if(!f)queueSongs=[];stopLive();music.pause();if(url)URL.revokeObjectURL(url);url=f?URL.createObjectURL(f):null;glass.scan(f);music.src=url||demoURL;$('song').textContent=f?f.name.replace(/\.[^.]+$/,''):'Solar Eclipse';$('demo').hidden=!f;$('kind').textContent=f?'LOCAL AUDIO':'DEMO TRACK';if(autoplay)start()}
 $('demo').onclick=()=>change();$('load').onclick=()=>$('file').click();$('file').onchange=e=>{if(e.target.files[0])enqueue(e.target.files);e.target.value=''};
 ondragover=e=>e.preventDefault();ondrop=e=>{e.preventDefault();if(e.dataTransfer.files[0])enqueue(e.dataTransfer.files)};
 const clock=v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0');
@@ -146,7 +940,7 @@ $('mute').onclick=()=>{music.muted=!music.muted;if(gain)gain.gain.value=music.mu
 music.onvolumechange=()=>{$('waves').setAttribute('d',music.muted||!+vol.value?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8M19 5q7 7 0 14')};
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{say('Fullscreen is unavailable in this browser.')}};
 $('fx').setAttribute('aria-pressed',low);$('fx').onclick=()=>{low=!low;$('fx').setAttribute('aria-pressed',low);say(low?'Reduced effects':'Full effects')};
-$('save').onclick=()=>{let a=document.createElement('a');a.download='Vesper-3D.html';a.href=location.href.split('#')[0];a.click()};
+$('save').onclick=()=>{let a=document.createElement('a');a.download='Vesper-V9.html';a.href=location.href.split('#')[0];a.click()};
 onkeydown=e=>{wake();if(e.target.matches('input,button')&&e.key==='Enter')return;if(e.code==='Space'){e.preventDefault();play.click()}if(e.key==='f')$('full').click();if(e.key==='m')$('mute').click()};
 const embers=Array.from({length:620},()=>[random()*1672,random(),random(),random()*6]),flock=Array.from({length:23},()=>[random(),random(),random(),random()*6]);
 function resize(){let r=Math.min(devicePixelRatio,2,2100/innerWidth);stage.width=innerWidth*r;stage.height=innerHeight*r}
@@ -233,18 +1027,21 @@ for(let i=0;i<vert.count;i++){
  let y=vert.getY(i);if(y<-.48)jaw.push([i,y,Math.min(1,(-y-.48)*4)*Math.max(0,vert.getZ(i))])
 }
 function mouth(u,v,side){
- let h=2*u-1,x=h*(.245+smile*.038+wide*.12-roundLip*.083)+lipShift*.06,w=(1-h*h)**(.88-.33*roundLip);
- let y=-.515-.019*h*h+smile*.086*h*h+.012*bell(Math.abs(h)-.29,.19)+h*lipBias*.053+.025*opening*w;
- let gap=w*(.003+.154*opening+.018*roundLip),thick=(side===1?.075-.022*bell(h,.17):.079)*(1-.38*shut+.22*roundLip);
+ let h=2*u-1,x=h*(.245+smile*.038+wide*.12-roundLip*.083-.021*opening)+lipShift*.06,w=(1-h*h)**(.88-.33*roundLip);
+ let y=-.515-(.019+.084*opening)*h*h+smile*.086*h*h+.012*bell(Math.abs(h)-.29,.19)+h*lipBias*.053+.019*opening*w;
+ let gap=w*(.002+.238*opening+.014*roundLip),thick=(side===1?.075-.022*bell(h,.17):.079)*(1-.38*shut+.22*roundLip);
  let yy=y+(side?(side===1?0:-gap)+side*thick*v*w:-gap*v);
- return front(x,yy,.009+w*(side?.059*(1-v)+.037*sin(pi*v):.039)+w*(.073*roundLip+.026*opening)*(side?1-v:1))
+ // Follow the jaw surface as it descends, keeping the mouth in front of the face.
+ const rest=yy<-.48?-.48+(yy+.48)/(1+.69*opening):yy;
+ const lip=front(x,rest,.012+w*(side?.059*(1-v)+.037*sin(pi*v):.042)+w*(.073*roundLip+.022*opening)*(side?1-v:1));
+ lip[1]=yy;return lip
 }
-for(let side of [0,1,-1])patch(side?lips:dark,34,6,(u,v)=>mouth(u,v,side));
-const ivory=new T.MeshBasicMaterial({color:0xbca99c}),tongue=new T.MeshBasicMaterial({color:0x743d42});
+for(let side of [0,1,-1])patch(side?lips:new T.MeshBasicMaterial({color:0x210d16,side:T.DoubleSide}),34,6,(u,v)=>mouth(u,v,side));
+const ivory=new T.MeshBasicMaterial({color:0xb4a09b,side:T.DoubleSide}),tongue=new T.MeshBasicMaterial({color:0x793042,side:T.DoubleSide});
 for(let lower of [0,1])patch(lower?tongue:ivory,24,3,(u,v)=>{
  let h=u*2-1,taper=1-h*h,show=Math.min(1,opening*3);
- let p=mouth(.5+h*(lower?.32:.384),lower?1-.235*v*taper*show:.19*v*taper*show,0);
- p[2]+=.002;return p
+ let p=mouth(.5+h*(lower?.32:.384),lower?1-.245*v*taper*show:.175*v*taper*show,0);
+ p[2]+=.007;return p
 });
 function trace(m,r,n,f){tube(head,m,r,...Array.from({length:n},(_,i)=>f(i/(n-1))))}
 for(let s of [-1,1]){
@@ -1036,21 +1833,26 @@ function perform(dt,press){
  let vowel=voice?glass.ease(vocalLevel*4)*Math.max(0,limit(.27+(vocalLevel-voiceAvg)*3.1+.25*(band(16,44)-band(2,9)),.82)):0;
  const shape=(n)=>f[n]||0,avg=(n)=>(shape(n+'Left')+shape(n+'Right'))*.5;
  const fast=1-Math.exp(-dt*29),compress=Math.max(shape('mouthClose'),avg('mouthPress'));
- let mouthOpen=mirror?Math.max(0,limit((d.gap-.012)*3.65+.35*shape('jawOpen')-.32*compress)):0;
+ const mouthOpen=mirror?Math.max(0,limit(Math.max((d.gap-.009)*5.05,shape('jawOpen')*1.35-.055)-compress*.13)):0;
+ const guided=poseAtSongTime(),strength=Number($('jawGain').value)/100;
+ const targetOpen=guided?guided[0]:voice?vowel:mouthOpen*facial+(.068+.057*breath+mid*.22)*(1-facial);
+ const aperture=targetOpen*(guided||voice||facial>.08?strength:1);
+ opening+=(Math.min(1.23,aperture)-opening)*(guided?1-Math.exp(-dt*43):fast);
+ if(!desk.hidden)$('jawLevel').style.transform='scaleX('+Math.min(1,opening)+')';
  smile+=((autoSmile*(1-facial)+facial*limit(avg('mouthSmile')*1.12-avg('mouthFrown')*.77))-smile)*k;
- opening+=((voice?vowel:.068+.057*breath+mid*.22)*(1-facial)+facial*mouthOpen-opening)*fast;
- roundLip+=((voice?vowel*Math.max(0,limit((band(8,24)-band(45,80)) * 2)):facial*limit(shape('mouthPucker')+.92*shape('mouthFunnel')))-roundLip)*fast;
- wide+=((mirror?limit((d.width-.49)*1.85,.37)*facial:0)-wide)*fast;
+ 
+ roundLip+=((guided?guided[1]:voice?vowel*Math.max(0,limit((band(8,24)-band(45,80)) * 2)):facial*limit(shape('mouthPucker')+.92*shape('mouthFunnel')))-roundLip)*fast;
+ wide+=((guided?guided[2]*.39:mirror?limit((d.width-.49)*1.85,.37)*facial:0)-wide)*fast;
  lipBias+=((shape('mouthSmileLeft')-shape('mouthSmileRight'))*facial-lipBias)*k;
  lipShift+=((shape('mouthRight')-shape('mouthLeft'))*facial-lipShift)*k;
- shut+=(compress*facial-shut)*fast;
+ shut+=((guided?guided[3]:compress*facial)-shut)*fast;
  flare+=((mirror?Math.max(avg('noseSneer'),d.nostril*(1-.85*Math.abs(smile)))*facial:.06+.055*breath)-flare)*mix;
  lift+=((.1+.16*sin(clock3*1.38))*(1-facial)+facial*limit(shape('browInnerUp')*1.4-avg('browDown'))-lift)*k;
  for(let i=0;i<2;i++)eyeShut[i]=autoBlink*(1-facial)+facial*Math.max(0,limit(shape(i?'eyeBlinkRight':'eyeBlinkLeft')*1.52-.062));
  blink=(eyeShut[0]+eyeShut[1])/2;
  lookX+=((follow?limit(d.x*1.8)*.054*weight:(m===4?handSide:-1)*.042*press+.014*Math.tanh(sin(clock3*1.2)*6))-lookX)*k;
  lookY+=((follow?-limit(d.y*2)*.019*weight:-.005+.006*sin(clock3*.87))-lookY)*k;
- for(let [i,y,w] of jaw)vert.setY(i,y-.131*opening*w);
+ for(let [i,y,w] of jaw)vert.setY(i,y-.194*opening*w);
  vert.needsUpdate=true;flex.forEach(fn=>fn());
 }
 function moveArm(s,a,elbow,wrist,dt){
@@ -1084,7 +1886,7 @@ function moveArm(s,a,elbow,wrist,dt){
 let songEnergy=[],avatar=false,scoreMap=[],awakening=Infinity,handSide=-1,inputLive=null,queueSongs=[],movie=null,take=null,projector=null,midiAccess=null,caption=[],swoop=0,noticeSince=0;
 let level=0,modeZoom=0;
 const view=$('viewMode'),desk=$('desk'),theme=$('theme');
-function openDesk(show){desk.hidden=!show;wake();if(show){clearTimeout(timer);$('panel').hidden=true;versionsOpen(false)}}
+function openDesk(show){desk.hidden=!show;if(show)desk.scrollTop=0;wake();if(show){clearTimeout(timer);$('panel').hidden=true;versionsOpen(false)}}
 $('studioBtn').onclick=()=>openDesk(desk.hidden);
 $('closeDesk').onclick=()=>openDesk(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openDesk(false)});
@@ -1148,7 +1950,7 @@ $('record').onclick=async()=>{
  let out,stream;
  try{
  let [w,h]=[[1920,1080],[1080,1920],[1280,720],[3840,2160]][$('format').selectedIndex];
- if(!inputLive&&music.paused&&(view.selectedIndex<2||$("sing").checked))await start();
+ if(pendingGuide)return say('Wait for vocal analysis to finish.');if(!inputLive&&music.paused&&(view.selectedIndex<2||$("sing").checked||guide&&$("useStem").checked))await start();
  if(!inputLive&&music.paused&&view.selectedIndex<2)throw Error();
  let surface=document.createElement('canvas');surface.width=w;surface.height=h;
  stream=surface.captureStream(30);
@@ -1257,6 +2059,77 @@ function finishFrame(dt){
   let {c,w,h}=movie,z=Math.max(w/W,h/H);
   c.drawImage(stage,(w-W*z)/2,(h-H*z)/2,W*z,H*z)
  }
+}
+
+let guide=null,pendingGuide=null,voiceVersion=0;
+const initialVoiceText=$('voiceStatus').textContent;
+function resetGuide(file){if(file)$('kind').textContent='LOCAL AUDIO';
+ voiceVersion++;pendingGuide?.terminate();pendingGuide=null;guide=null;
+ $('mixName').textContent=file?file.name:'Only the full song plays and records.';
+ $('chooseVoice').disabled=!file;$('timing').hidden=$('pairPlay').hidden=true;
+ $('voiceStatus').textContent=initialVoiceText;$('useStem').checked=true;
+ $('voiceShift').value=0;updateShift();$('sing').disabled=false
+}
+function updateShift(){
+ const value=+$('voiceShift').value;
+ $('shiftValue').textContent=value?Math.abs(value)+' ms '+(value<0?'early':'late'):'0 ms'
+}
+$('voiceShift').oninput=updateShift;
+for(let [name,delta] of [['earlier',-40],['later',40],['zeroShift',0]])$(name).onclick=()=>{
+ $('voiceShift').value=delta?+$('voiceShift').value+delta:0;updateShift()
+};
+$('jawGain').oninput=()=>$('jawValue').textContent=$('jawGain').value+'%';
+$('chooseMix').onclick=()=>$('mixFile').click();
+$('mixFile').onchange=e=>{const f=e.target.files[0];if(f){queueSongs=[];change(f,false)}e.target.value=''};
+$('chooseVoice').onclick=()=>$('voiceFile').click();
+$('voiceFile').onchange=e=>{const f=e.target.files[0];if(f)analyzeStem(f);e.target.value=''};
+$('detach').onclick=()=>resetGuide({name:$('mixName').textContent});
+$('useStem').onchange=()=>{$('sing').disabled=!!guide&&$('useStem').checked;$('kind').textContent=$('sing').disabled?'VOCAL SYNC':'LOCAL AUDIO'};
+$('pairPlay').onclick=()=>{music.currentTime=0;openDesk(false);start()};
+async function analyzeStem(file){
+ if(!url)return;
+ if(movie)return say("Finish recording before loading vocals.");
+ stopLive();music.pause();resetGuide({name:$('mixName').textContent});
+ const id=voiceVersion;
+ $('voiceStatus').textContent='Analyzing vocals locally…';
+ try{
+  const off=new OfflineAudioContext(1,1,16000);
+  const audio=await off.decodeAudioData(await file.arrayBuffer());
+  if(id!==voiceVersion)return;
+  let data=audio.getChannelData(0).slice();
+  if(audio.numberOfChannels>1){
+   let other=audio.getChannelData(1);
+   for(let i=0;i<data.length;i++)data[i]=.5*(data[i]+other[i])
+  }
+  const src=URL.createObjectURL(new Blob([$('lipWorker').textContent],{type:'text/javascript'}));
+  let worker;try{worker=new Worker(src)}finally{URL.revokeObjectURL(src)}
+  pendingGuide=worker;
+  const result=await new Promise((ok,fail)=>{
+   worker.onmessage=e=>ok(e.data);worker.onerror=fail;worker.postMessage(data,[data.buffer])
+  });
+  if(id!==voiceVersion)return;
+  if(result.peak<.00001){$('voiceStatus').textContent='This stem is silent. Choose a different vocal file.';return}
+  guide={poses:result.poses,duration:audio.duration};
+  const mismatch=Math.abs(audio.duration-music.duration)>.5;
+  $('voiceStatus').textContent='Ready · '+file.name+(mismatch?' · Lengths differ. Check the start timing.':' · Silent guide');
+  $('timing').hidden=$('pairPlay').hidden=false;
+  $('sing').disabled=true;$('sing').checked=false;
+  $('kind').textContent='VOCAL SYNC'
+ }catch(err){
+  if(id===voiceVersion)$('voiceStatus').textContent='Could not analyze this file. Try a WAV or MP3 vocal stem.'
+ }finally{if(id===voiceVersion){pendingGuide?.terminate();pendingGuide=null}}
+}
+function poseAtSongTime(){
+ if(!guide||!$('useStem').checked||inputLive)return null;
+ const time=music.currentTime-Number($('voiceShift').value)/1000;
+ let pose=[0,0,0,0];
+ if(time<0||time>=guide.duration||music.ended)return pose;
+ const at=(time+.034)/.016,base=Math.floor(at),weight=at-base;
+ for(let k=-2;k<=2;k++){
+  let i=(base+k)*4,a=[.06,.24,.4,.24,.06][k+2];
+  for(let j=0;j<4;j++)pose[j]+=a*((guide.poses[i+j]||0)*(1-weight)+(guide.poses[i+j+4]||0)*weight)
+ }
+ return pose
 }
 
 let last=0,t=0,energy=0,mid=0,high=0,pulse=0,mean=.2,cool=0;
