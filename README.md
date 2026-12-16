@@ -1,4 +1,14 @@
-# VESPER V10 · Night Crowd
+# VESPER V11 · The Awakening
+
+[Launch V11](https://holbizmetrics.github.io/vesper/awakening.html) · [Download V11](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V11.zip)
+
+Play Solar Eclipse in Concert view. Watch from 0:08 to 0:18 for the first transformation. In **Studio · V11 → The Awakening**, choose Off for the original chrome performance or start a seven-second build manually. The sequence includes bright flashes. Reduced effects disables it.
+
+Use **Load full song** first. The optional vocal guide drives the lips. Expand **Instrument stems** and load any combination of time-aligned files. Bass drives palm energy, drums affect pyrotechnics, piano shapes the filaments, guitar moves the serpents and instruments light the haze. Only the mix plays. Stems stay local and clear when the song changes.
+
+Automatic drop cues use the demo timeline or scan local mixes up to 64 MB. Use the manual build for larger mixes or missed drops. The sequence runs in Concert and Director with full effects and file playback. Live audio and camera modes 3 and 4 retain their existing controls.
+
+## VESPER V10 · Night Crowd
 
 [Launch Night Crowd](https://holbizmetrics.github.io/vesper/night.html) · [Download V10](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V10.zip)
 
