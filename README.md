@@ -1,4 +1,12 @@
-# VESPER V9 · Vocal Sync
+# VESPER V10 · Night Crowd
+
+[Launch Night Crowd](https://holbizmetrics.github.io/vesper/night.html) · [Download V10](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V10.zip)
+
+Under **Studio · V10 → Performance → Crowd**, Night keeps phones visible and fades the audience into shadow with distance from the DJ. Stage lights and flames briefly reveal the nearest rows. Classic restores the original lighting. Off hides the crowd.
+
+Video loops a muted local clip along the bottom of the stage. Choose footage with the audience at the bottom and adjust Video height to frame it. Hybrid adds animated spectators and phones in front of the clip. The clip stays on your device.
+
+## VESPER V9 · Vocal Sync
 
 [Launch VESPER](https://holbizmetrics.github.io/vesper/) · [Download V9](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V9.zip) · [Download all nine versions](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-Collection-V9.zip)
 
