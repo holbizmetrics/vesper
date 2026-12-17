@@ -64,7 +64,7 @@ def exercise():
     wait('!music.seeking && music.currentTime>=195')
     cycle()
     if args.gpu:
-        wait('last>0 && renderer.isWebGLRenderer')
+        wait('stageClock.stamp>0 && renderer.isWebGLRenderer')
         return
     page.click('#play')
     select('moment', 273.56)

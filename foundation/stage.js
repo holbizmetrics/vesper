@@ -437,11 +437,11 @@ const haze15=(()=>{
  return ()=>{
   if(low||avatar||$('ritualMode').value==='off')return;
   ctx.save();ctx.globalCompositeOperation='source-over';
-  const drift=sin(t*.24)*94;
+  const drift=sin(stageClock.time*.24)*94;
   ctx.globalAlpha=(.33+.31*hero)*(genesis?.57:1);
-  ctx.drawImage(banks[0],-138+drift,402+19*sin(t*.37),1940,439);
+  ctx.drawImage(banks[0],-138+drift,402+19*sin(stageClock.time*.37),1940,439);
   ctx.globalAlpha=(.24+.2*hero+.11*energy)*(genesis?.38:1);
-  ctx.drawImage(banks[1],-132-drift,501+14*cos(t*.46),1960,327);
+  ctx.drawImage(banks[1],-132-drift,501+14*cos(stageClock.time*.46),1960,327);
   ctx.globalCompositeOperation='screen';glow(836,786,327,(.27+.13*mid)*(genesis?.53:1),.48);
   ctx.restore()
  }
@@ -564,9 +564,9 @@ const ritual=(()=>{
   const a=fx.amount,f=fx.flash,g=fx.grip,now=music.currentTime;
   ctx.save();ctx.globalCompositeOperation='screen';
   for(let i=0;i<10;i++){
-   const s=i%2?1:-1,x=836+s*(i*88+62*sin(t*.41+i)+f*230);
-   cloud(0,x,731+38*cos(t*.63+i),775,310+178*a,(.064+.14*fx.air+.265*a)*(1-.8*hero));
-   if(hero>.01)cloud(1,x,759+27*cos(t*.37+i),755,368,hero*.037)
+   const s=i%2?1:-1,x=836+s*(i*88+62*sin(stageClock.time*.41+i)+f*230);
+   cloud(0,x,731+38*cos(stageClock.time*.63+i),775,310+178*a,(.064+.14*fx.air+.265*a)*(1-.8*hero));
+   if(hero>.01)cloud(1,x,759+27*cos(stageClock.time*.37+i),755,368,hero*.037)
   }
   for(const jet of showFX.fireLights)cloud(1,jet.x,711,420,360,jet.power*.43);
   if(a>.001){
@@ -1040,7 +1040,7 @@ function renderBot(beat){
  if(v>698||a<.01)continue;
  glow(u,v,11+high*32,a);
  for(let k=0;k<5;k++){
- let d=(k/5+t*1.21+i*.31)%1;
+ let d=(k/5+stageClock.time*1.21+i*.31)%1;
  ctx.globalAlpha=Math.min(1,a*(1-d));let x=u+sin(k*3+i)*d*31,y=v+96*d*d;
  line(x,y,x+sin(i+k),y+6*d,'#ffb653',1.6)
  }
@@ -2122,13 +2122,13 @@ function direct(dt,press){
  let open=!low&&!avatar&&$('raven').checked&&!inputLive;
  shift= open?glass.ease(age/.96)*(1-glass.ease((age-3.4)/2.45)):0;
  for(let [o,x] of armor){o.position.x=x+Math.sign(x)*.36*shift;o.position.z=(Math.abs(x)>.2?.33:-.08)+shift*.16}
- for(let {s,fan} of fans){const spread=shift*(1-ritual.amount);fan.visible=spread>.01;fan.scale.setScalar(spread);fan.rotation.z=s*(-.49-.95*(1-shift)+.055*sin(t*3))}
+ for(let {s,fan} of fans){const spread=shift*(1-ritual.amount);fan.visible=spread>.01;fan.scale.setScalar(spread);fan.rotation.z=s*(-.49-.95*(1-shift)+.055*sin(stageClock.time*3))}
  bird3.visible=ritual.amount<.1&&open&&build>=0&&build<8&&danceZoom<.1;
  if(bird3.visible){
   let fly=glass.ease((build-3.25)/4.75),away=1-glass.ease(build/1.18);
-  bird3.position.set(1.86+fly*4-1.8*away,1.135+fly*2.3+away*1.3+.04*sin(t*7),.22+fly*.62);
-  bird3.rotation.y=-.81+.28*sin(t*3);bird3.scale.setScalar(1-away);
-  for(let {s,wing} of wingPair)wing.rotation.z=s*(fly+away>0.01?sin(t*14)*.95:-1.32);
+  bird3.position.set(1.86+fly*4-1.8*away,1.135+fly*2.3+away*1.3+.04*sin(stageClock.time*7),.22+fly*.62);
+  bird3.rotation.y=-.81+.28*sin(stageClock.time*3);bird3.scale.setScalar(1-away);
+  for(let {s,wing} of wingPair)wing.rotation.z=s*(fly+away>0.01?sin(stageClock.time*14)*.95:-1.32);
   if(!press&&weight<.1)head.rotation.y+=.39*(1-fly)*(1-away)
  }
  const section=music.currentTime<6?'Intro':age<3?'Drop':build<4?'Build-up':songEnergy[Math.floor(time)]<.35?'Breakdown':'Groove';
@@ -2161,13 +2161,13 @@ function finishFrame(dt){
   let color=['','#ad91ff','#61ffff','#ff5b25','#b6ff89','#ffeacf'][choice];
   ctx.strokeStyle=ctx.fillStyle=color;ctx.lineWidth=Math.max(1,W/1350);
   for(let i=0;i<104;i++){
-   let f=(t*(.025+.015*sin(i))+i*.615)%1,x=W*(.5+.53*sin(i*267.1+t*.04)),y=H*(1-f),r=H*(.001+.002*(1+sin(i)));
+   let f=(stageClock.time*(.025+.015*sin(i))+i*.615)%1,x=W*(.5+.53*sin(i*267.1+stageClock.time*.04)),y=H*(1-f),r=H*(.001+.002*(1+sin(i)));
    ctx.globalAlpha=.18+.34*sin(pi*f)**2;ctx.beginPath();
    if(choice===2){ctx.arc(x,y,r*3,0,2*pi);ctx.stroke()}
    if(choice===3){ctx.moveTo(x,y);ctx.lineTo(x+r,y+r*4);ctx.stroke()}
-   if(choice===4){ctx.ellipse(x,y,r*2,r*.61,t+i,0,2*pi);ctx.fill()}
+   if(choice===4){ctx.ellipse(x,y,r*2,r*.61,stageClock.time+i,0,2*pi);ctx.fill()}
    if(choice===5){ctx.fillRect(x-r*2,y,r*4,1);ctx.fillRect(x,y-r*2,1,r*4)}
-   if(choice===1&&i<19){ctx.globalAlpha=.16;ctx.ellipse(W*.5,H*.41,H*(.38+i*.024),H*.13,sin(t*.29+i*.078)*.9,0,pi*2);ctx.stroke()}
+   if(choice===1&&i<19){ctx.globalAlpha=.16;ctx.ellipse(W*.5,H*.41,H*(.38+i*.024),H*.13,sin(stageClock.time*.29+i*.078)*.9,0,pi*2);ctx.stroke()}
   }
  }
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
@@ -2256,20 +2256,35 @@ function poseAtSongTime(){
  return pose
 }
 
-let last=0,t=0,energy=0,mid=0,high=0,pulse=0,mean=.2,cool=0;
+// Rule it keeps: stage time moves in one place, once per drawn frame. Everything else can only read it.
+class StageClock{
+ #stamp=0;#time=0;#step=0;#open=false
+ get time(){return this.#time}      // seconds of animation; runs slower or faster than real time, see advance()
+ get stamp(){return this.#stamp}    // the browser's timestamp of the last drawn frame, in ms; 0 = nothing drawn yet
+ since(ms){return ms-this.#stamp}
+ // opens a frame and returns the real seconds since the last one, never more than .16 so a stall cannot jump the show
+ begin(ms){this.#step=Math.min(.16,(ms-this.#stamp)/1000);this.#stamp=ms;this.#open=true;return this.#step}
+ // moves stage time by this frame's step times rate; a second call in the same frame is a programming error
+ advance(rate){
+  if(!this.#open)throw new Error('StageClock.advance: no frame is open (begin() missing, or advance() called twice)');
+  this.#open=false;this.#time+=this.#step*rate
+ }
+}
+const stageClock=new StageClock;
+let energy=0,mid=0,high=0,pulse=0,mean=.2,cool=0;
 function band(i,j){let s=0;for(let a=i;a<j;a++)s+=bins[a];return s/(j-i)/255}
-function fanAngle(j,k){return 1.02+.48*sin(.83*t+j*1.9)+k*.041+mid*.22}
+function fanAngle(j,k){return 1.02+.48*sin(.83*stageClock.time+j*1.9)+k*.041+mid*.22}
 function frame(ms){
  if(!renderer.isWebGLRenderer){if(art.naturalWidth){ctx.drawImage(art,0,0,stage.width,stage.height);view19.painted()}else requestAnimationFrame(frame);return}
- requestAnimationFrame(frame);if(!art.naturalWidth||ms-last<(low?32:15))return;
- let dt=Math.min(.16,(ms-last)/1000);last=ms;let active=!music.paused||!!inputLive;
+ requestAnimationFrame(frame);if(!art.naturalWidth||stageClock.since(ms)<(low?32:15))return;
+ let dt=stageClock.begin(ms);let active=!music.paused||!!inputLive;
  if(inputLive)inputLive.fft.getByteFrequencyData(bins);else transport.read(bins);
  let b=active?band(1,6):0,m=active?band(8,64):0,h=active?band(120,500):0;
  mean+=(b-mean)*dt*4;cool-=dt;
  if(b>mean+.085&&cool<0&&b>.27){pulse=b;cool=.23}
  pulse*=Math.exp(-dt*8);let power=low?.22:1;
  energy+=(b*b*power-energy)*Math.min(1,dt*19);mid+=(m*power-mid)*Math.min(1,dt*10);high+=(h*power-high)*Math.min(1,dt*12);
- let beat=pulse*power;t+=dt*(low?.12:active?1+energy*.28:.24);
+ let beat=pulse*power;stageClock.advance(low?.12:active?1+energy*.28:.24);
  let W=stage.width,H=stage.height,z=Math.min(Math.max(W/1672,H/941),H/922,W/760);
  let dy=(H-z*941)*.5;if(H<z*941)dy=Math.max(dy,-25*z);
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#070608';ctx.fillRect(0,0,W,H);
@@ -2315,16 +2330,16 @@ function frame(ms){
  }
  }
  for(let [x,q,d,p] of embers){
- let life=(q+t*(.04+d*.084))%1,xx=x+42*sin(t*.8+p+life*5),y=821-life*(360+d*510);
- ctx.globalAlpha=(1-.96*settle)*Math.min(1,(.15+high*2+beat*.4)*sin(life*pi)*(.6+.4*sin(t*4+p)));
+ let life=(q+stageClock.time*(.04+d*.084))%1,xx=x+42*sin(stageClock.time*.8+p+life*5),y=821-life*(360+d*510);
+ ctx.globalAlpha=(1-.96*settle)*Math.min(1,(.15+high*2+beat*.4)*sin(life*pi)*(.6+.4*sin(stageClock.time*4+p)));
  line(xx,y,xx+sin(p)*2,y+d*(2+high*24+beat*8),'#ffa052',.55+d*1.5);
  }
  ctx.globalAlpha=1;
  ctx.globalCompositeOperation='source-over';
  if(!low&&!avatar&&music.currentTime>6)for(let [a,b,c,d] of flock){
- let p=((t/18+a*.28)%1);if(p>.64)continue;
- let x=836+(b>.5?1:-1)*(190+1080*p+sin(d+t*.8)*84),y=635-1080*p-c*155+sin(t+d)*48;
- ctx.globalAlpha=Math.min(1,p*12,(.64-p)*10);bird(x,y,(6+25*c)*(1+p),t*(8+3*c)+d,.35*sin(t+d));
+ let p=((stageClock.time/18+a*.28)%1);if(p>.64)continue;
+ let x=836+(b>.5?1:-1)*(190+1080*p+sin(d+stageClock.time*.8)*84),y=635-1080*p-c*155+sin(stageClock.time+d)*48;
+ ctx.globalAlpha=Math.min(1,p*12,(.64-p)*10);bird(x,y,(6+25*c)*(1+p),stageClock.time*(8+3*c)+d,.35*sin(stageClock.time+d));
  }
  ctx.globalAlpha=1;
  if(!avatar){showFX.stageFire();ritual.draw();haze15();drawDJ();

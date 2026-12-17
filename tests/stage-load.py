@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     page.wait_for_function('typeof art!=="undefined"',polling=60)
     page.evaluate('window.artForTest=art')
     page.wait_for_function('document.body.dataset.stage==="paused"',polling=60,timeout=45000)
-    assert page.evaluate('last>0 && renderer.isWebGLRenderer && !music.paused && music.duration>273')
+    assert page.evaluate('stageClock.stamp>0 && renderer.isWebGLRenderer && !music.paused && music.duration>273')
     print('Slow stage yielded',page.evaluate('music.currentTime'),errors)
     page.click('#deck [data-song=solar]')
     page.wait_for_function('music.duration===60 && music.currentTime>.1')
