@@ -1,4 +1,12 @@
-# VESPER V15.3 · Expression
+# VESPER V16 · Living Shadows
+
+[Play V16](https://holbizmetrics.github.io/vesper/living-shadows.html) · [Download V16 with both songs](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V16.zip)
+
+Press **S** or use **Studio → Performance → Living Shadows** during a concert. The effect starts on. Switch it off to compare with V15.3 without restarting playback. Try Solar Eclipse around 0:12–0:22.
+
+The moving light follows the laser fans and fire jets. Heads and raised hands shade nearby rows using a low-resolution map. Phone screens retain their own light. The effect applies to Night, Classic and the generated foreground in Hybrid. Video footage stays untouched.
+
+## VESPER V15.3 · Expression
 
 [Play V15.3](https://holbizmetrics.github.io/vesper/apotheosis-expression.html) · [Compare eight expressions](https://holbizmetrics.github.io/vesper/expression-study.html) · [Download V15.3 with both songs](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V15.3.zip)
 
