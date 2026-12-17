@@ -22,7 +22,7 @@ def wait(condition):
 def signal():
     # Sample the recording output after gain, not the play icon.
     wait("""() => {
-        const node = showFX.output()
+        const node = typeof transport === 'undefined' ? showFX.output() : transport.output
         if (!node || node.context.state !== 'running') return false
         if (!window.probe) {
             window.probe = node.context.createAnalyser()
@@ -91,20 +91,26 @@ def exercise():
     print('Tracks, seek, rapid changes, uploads, queue and replay passed')
     if args.baseline:
         return
-    page.click('#studioBtn')
-    page.click('#transport18 summary')
-    page.click('#stop19')
-    wait('music.paused && music.currentTime===0')
-    page.click('#transport18 [data-song=solar]')
-    signal()
-    page.keyboard.press('Escape')
-    page.evaluate('showFX.output().context.suspend()')
+    if page.locator('#deck').count() and not page.locator('#studioBtn').is_visible():
+        page.click('#halt')
+        wait('music.paused && music.currentTime===0')
+        page.click('#deck [data-song=solar]')
+        signal()
+    else:
+        page.click('#studioBtn')
+        page.click('#transport18 summary')
+        page.click('#stop19')
+        wait('music.paused && music.currentTime===0')
+        page.click('#transport18 [data-song=solar]')
+        signal()
+        page.keyboard.press('Escape')
+    page.evaluate("(typeof transport === 'undefined' ? showFX.output() : transport.output).context.suspend()")
     cycle()
     page.evaluate('music.pause()')
     page.click('#resume19')
     signal()
     wait('document.querySelector("#status19").dataset.state==="playing"')
-    print('Stop, Studio, suspended context and explicit resume passed')
+    print('Stop, selection, suspended context and explicit resume passed')
 
 
 with sync_playwright() as pw:

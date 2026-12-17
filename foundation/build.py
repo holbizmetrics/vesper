@@ -27,7 +27,7 @@ def read(name):
     return (here / name).read_text(encoding='utf8')
 
 
-def bundle(ref, offline=False):
+def bundle(ref, offline=False, variant=None):
     # Only constants, licensed dependencies, images and tracking data come
     # from the frozen reference. All application logic lives in sources.
     values = [re.search(re.escape(name) + "='([^']+)'", ref)[1] for name in assets]
@@ -47,14 +47,18 @@ def bundle(ref, offline=False):
         'STAGE': images + read('stage-adapter.js') + stage,
         'LICENSES': between(ref, '<script type="text/plain" id="licenses"', '</html>')
     }
-    return re.sub(r'@@([A-Z]+)@@',lambda m:slots[m[1]],read('shell.html')).encode()
+    shell = read("shell.html")
+    if variant:
+        shell = variant(shell, slots)
+    return re.sub(r'@@([A-Z]+)@@',lambda m:slots[m[1]],shell).encode()
 
 
 web = pinned(docs/'acid-reactor.html','98bad258447535265250061dce7679b238adb1ce3d564da8c372e0b465bd8c90')
 old = downloads/'Vesper-V18.zip'
 pinned(old,'98f9a5645d4a7e58a9c5c48173d70953d9ae240b59e7a2c8466d5eb3338e2f6b')
-(docs/'foundation.html').write_bytes(bundle(web.decode()))
-with zipfile.ZipFile(old) as source:
-    standalone = bundle(source.read('Vesper-V18.html').decode(), True)
-with zipfile.ZipFile(downloads/'Vesper-V19.zip','w') as archive:
-    archive.writestr(zipfile.ZipInfo('Vesper-V19.html'), standalone, zipfile.ZIP_DEFLATED)
+if __name__ == '__main__':
+    (docs/'foundation.html').write_bytes(bundle(web.decode()))
+    with zipfile.ZipFile(old) as source:
+        standalone = bundle(source.read('Vesper-V18.html').decode(), True)
+    with zipfile.ZipFile(downloads/'Vesper-V19.zip','w') as archive:
+        archive.writestr(zipfile.ZipInfo('Vesper-V19.html'), standalone, zipfile.ZIP_DEFLATED)

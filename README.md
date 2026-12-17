@@ -1,4 +1,10 @@
-# VESPER V19.0 · Foundation
+# VESPER V19.1 · Isolation
+
+[Open the player](https://holbizmetrics.github.io/vesper/isolation.html) · [Download the standalone ZIP](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V19.1.zip)
+
+Choose any of the three songs or **Load audio**. The player opens with a still image so playback and seeking can start independently of the graphics. Choose **Start 3D stage** to animate the show and enable Studio. **Player** reopens the controls. A sustained rendering slowdown pauses the stage to protect playback. [Build and checks](isolation/README.md)
+
+## VESPER V19.0 · Foundation
 
 [Play Foundation](https://holbizmetrics.github.io/vesper/foundation.html) · [Download V19 with all three songs](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V19.zip)
 

@@ -1,0 +1,39 @@
+<style>
+#cover191{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#deck{position:fixed;left:4%;top:46%;transform:translateY(-50%);width:min(370px,92vw);max-height:60vh;overflow:auto;padding:20px;box-sizing:border-box;border:1px solid #ffce982e;border-radius:21px;background:linear-gradient(130deg,#231b18f7,#100f12f7);box-shadow:0 18px 60px #0008;z-index:2}
+#deck h2{font-size:22px;letter-spacing:-.6px;margin:4px 0 16px}
+#deck button{font-size:13px;border:1px solid #ffffff22;min-height:38px;height:auto}
+#deck button:hover,#deck button:focus-visible{background:#ffffff18}
+#deck button[data-song]{display:flex;justify-content:flex-start;text-align:left;padding:12px 10px;gap:14px;width:100%;margin:5px 0;border-radius:10px}
+#deck button[data-song] span{font:12px monospace;color:#ffba7d}
+#deck button[aria-pressed=true]{background:#ffb4731a;border-color:#ffaf6580;color:#ffc18a}
+#deckClose{float:right;width:38px}
+#deck audio{width:100%;height:42px;margin:12px 0 4px}
+#deck .jumps{display:flex;gap:6px}
+#deck .jumps button{flex:1;padding:0 4px}
+#deck #startStage{width:100%;background:#ffb572;color:#1e1008;font-weight:600;margin-top:15px}
+#deckNote,#trackNote{font-size:12px;line-height:1.45;margin:10px 0 0;color:#dfd0c6;overflow-wrap:anywhere}
+#trackNote{color:#ffcf9b}
+#deckToggle{border:1px solid #ffb37877;color:#ffbf89}
+#arrival19,body:not([data-stage=ready]) :is(#studioBtn,#camera,#fx){display:none}
+body:has(#deck:not([hidden])) :is(header,footer),body:not([data-stage=ready]) :is(header,footer){opacity:1;cursor:auto}
+body:has(#deck:not([hidden])) header button,body:not([data-stage=ready]) header button{pointer-events:auto}
+footer:has(#songs182:not([hidden])){z-index:4}
+header{z-index:3}
+@media(max-width:520px){header:has(#deckToggle) b,header:has(#deckToggle)>svg{display:none}header:has(#deckToggle){justify-content:space-between}}
+@media(max-width:680px){#deck{top:45%;padding:14px;max-height:58vh}#deck h2{font-size:18px}#deck button[data-song]{padding:8px}#deckToggle{font-size:12px}#classic{display:none}}
+@media(max-height:550px){#deck{max-height:45vh;top:41%}}
+</style>
+<img id=cover191 alt="" src="data:image/jpeg;base64,COVER_IMAGE">
+<section id=deck aria-label="Music player">
+<button id=deckClose aria-label="Hide player">✕</button>
+<h2>Playlist</h2>
+<button data-song=solar><span>01</span>Solar Eclipse II · 2.1</button>
+<button data-song=acid><span>02</span>Solar Eclipse II — Acid Reactor</button>
+<button data-song=moment><span>03</span>This Is the Moment — Techno Overdrive</button>
+<p role=status id=trackNote></p>
+<div id=audio18></div>
+<div class=jumps><button id=back aria-label="Back 10 seconds">−10 s</button><button id=rewind>Restart</button><button id=halt>Stop</button><button id=forward aria-label="Forward 10 seconds">+10 s</button></div>
+<button id=startStage>Start 3D stage</button>
+<p id=deckNote role=status>Choose a song or load audio. The 3D stage is optional.</p>
+</section>
