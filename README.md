@@ -1,4 +1,12 @@
-# VESPER V18.2 · Acid Reactor
+# VESPER V19.0 · Foundation
+
+[Play Foundation](https://holbizmetrics.github.io/vesper/foundation.html) · [Download V19 with all three songs](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V19.zip)
+
+Press **Play** while Vesper wakes up, or choose a song from **Playlist** to start it immediately. Pause holds your position. **Resume** continues from the displayed time. **Studio → Playback & playlist** includes a separate stop and rewind button, native playback controls, and details about the current song, buffering and any playback or analysis issue. **Load audio** accepts multiple local songs and plays them in order.
+
+The same three songs and stage performances from V18.2 are included. Extract the ZIP before opening the standalone HTML. See [Foundation build and regression checks](foundation/README.md) for development instructions.
+
+## VESPER V18.2 · Acid Reactor
 
 [Play V18.2](https://holbizmetrics.github.io/vesper/acid-reactor.html?v=18.2) · [Download V18 with all three songs](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V18.zip)
 

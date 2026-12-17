@@ -1,0 +1,15 @@
+<style>
+#arrival19{position:fixed;z-index:4;pointer-events:none;top:73%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(115deg,#19130ff5,#0b0909eb);border:1px solid #ffc38750;border-radius:36px;padding:13px 22px;color:#ffd8ad;box-shadow:0 0 35px #ff932017;transition:opacity .65s}
+#arrival19.gone{opacity:0}
+#arrival19 span{display:flex;align-items:center;gap:12px;font:600 11px Arial;text-transform:uppercase;letter-spacing:.18em;white-space:nowrap;animation:breath19 3s ease-in-out infinite}
+#arrival19 span:before{content:'';width:10px;height:10px;border:1px solid #ffb568;border-radius:50%;box-shadow:0 0 10px #ffae5c,inset 0 0 6px #ffae5c}
+#arrival19.ready span{animation:none}
+#arrival19.ready span:before{background:#ffc083}
+@keyframes breath19{0%,100%{opacity:.45}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#arrival19 span{animation:none}#arrival19{transition:none}}
+#resume19{position:absolute;bottom:calc(100% + 10px);left:0;background:#160e09ed;border:1px solid #ffbc7680;color:#ffd2a4;font-size:13px;padding:0 16px;min-height:34px}
+#status19{padding:12px 10px;font-size:12px;line-height:1.6;background:#ffffff07;border-radius:12px;overflow-wrap:anywhere}
+#status19 span{display:block}
+#reason19{color:#ffbd8b}
+</style>
+<div id=arrival19 role=status><span id=arrivalText>Awakening Vesper</span></div>

@@ -1,0 +1,202 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>VESPER V19.0 — Foundation</title>
+<style>
+*{box-sizing:border-box}body{background:#060607;color:white;margin:0;font:14px Arial,sans-serif;overflow:hidden;color-scheme:dark}canvas,body:before{position:fixed;inset:0;width:100%;height:100%}body:before{content:"";z-index:1;background:linear-gradient(#04040688,transparent 18%,transparent 69%,#030305dd 97%);pointer-events:none}header,footer{position:fixed;left:4%;right:4%;z-index:2;transition:opacity .45s}header,.row,button,.tools{display:flex;align-items:center}header{top:4%;gap:12px}b{font-size:17px;letter-spacing:6px;margin-right:auto}button{font:inherit;font-weight:500;cursor:pointer;justify-content:center;color:inherit;border:0;background:none;gap:9px;height:42px;padding:0 10px;border-radius:40px}button:hover{background:#ffffff24}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}#load{border:1px solid #fff5;padding:0 19px;background:#14141466;backdrop-filter:blur(14px)}#load:hover{border-color:white}footer{bottom:5%}.row{gap:19px}#play{width:64px;height:64px;background:#ffae64;color:#150a03;flex:none;box-shadow:0 0 36px #ff842528}#play:hover{background:#ffd4a1}#play svg{fill:currentColor;width:25px;height:25px}small{display:flex;align-items:center;gap:9px;color:#ffc184;letter-spacing:2px;font:600 10px Arial}#song{font-size:clamp(19px,2vw,30px);margin-top:6px;letter-spacing:-.6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.info{min-width:0;margin-right:auto}.tools{gap:6px}.timeline{margin-top:22px;gap:16px;font:12px monospace;color:#eee}input{appearance:none;background:linear-gradient(to right,#ffb66e var(--v),#ffffff42 var(--v)) center/100% 3px no-repeat;height:22px;cursor:pointer;margin:0;width:86px}input::-webkit-slider-thumb{appearance:none;background:#ffbe80;width:10px;height:10px;border-radius:50%}#seek{flex:1;min-width:0}#demo{color:#ffc184;font-size:12px}[hidden]{display:none!important}.quiet header,.quiet footer,.quiet:before{opacity:0}.quiet{cursor:none}.quiet header button,.quiet header input{pointer-events:none}.quiet footer:hover,.quiet footer:has(:focus-visible){opacity:1}#msg{position:fixed;top:17%;left:50%;transform:translateX(-50%);z-index:3;background:#100d0cee;padding:14px 22px;border-radius:25px;text-align:center}#fx[aria-pressed=true]{color:#ffae64}.tools i{height:22px;border-left:1px solid #fff4;margin:0 10px}
+@media(max-width:660px){header{gap:3px}b{font-size:13px;letter-spacing:3px}#load{padding:0 11px;font-size:12px}#volume,.tools i{display:none}.row{gap:9px}#play{width:50px;height:50px}.tools{gap:0}.tools button{padding:0 6px}header button{padding:0 7px}header>svg{width:27px!important}small{letter-spacing:1px;font-size:9px}}
+@media(max-height:480px){.timeline{margin-top:4px}#play{width:44px;height:44px}header{top:2%}footer{bottom:2%}}
+#classic{font-size:12px;border:1px solid #ffffff38;height:34px} @media(max-width:540px){#classic{position:fixed;top:12%;left:4%}}
+.playlist{border:1px solid #ffc18488;border-radius:16px;padding:4px 9px;background:#241810e6;letter-spacing:.8px;text-transform:uppercase}
+.info:hover .playlist,.info:focus-within .playlist{background:#ffc184;color:#241810}
+.info small{white-space:nowrap;letter-spacing:1px}
+@media(max-width:430px){.info small{gap:5px;letter-spacing:0}.playlist{padding:3px 5px}}
+.info{position:relative;padding-right:27px}
+.info:after{content:"";position:absolute;right:5px;bottom:10px;width:8px;height:8px;border:solid #ffc184;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+.info:focus-within{outline:2px solid #ffc184;outline-offset:5px;border-radius:4px}
+#trackPicker{display:block;text-align:left;height:auto;border-radius:8px;background:transparent;padding:0 24px 0 0}
+#trackPicker small{flex-wrap:wrap;gap:5px}#trackPicker .playlist{margin:0}
+#song{display:block}
+#songs182{position:absolute;bottom:100%;margin-bottom:12px;left:0;border-radius:16px;padding:7px;background:#100e10f7;border:1px solid #ffffff36;width:min(375px,92vw);box-shadow:0 12px 38px #0009;max-height:60vh;overflow:auto}
+#songs182 button{width:100%;height:auto;min-height:46px;text-align:left;justify-content:start;padding:10px;border-radius:10px;font-size:14px}
+#songs182 button[aria-pressed=true]{color:#ffbe80;background:#ffb4721c}
+#songs182 button:focus-visible{outline:1px solid #ffbe80}
+</style>
+</style><style>
+#studioBtn{background:#ffba7d20;color:#ffd7b0;font-size:13px}
+#desk{position:fixed;z-index:8;top:4%;right:3%;width:min(360px,94vw);max-height:91vh;overflow:auto;background:linear-gradient(140deg,#28201dfc,#100e10fc);border:1px solid #ffffff35;border-radius:21px;padding:20px;box-shadow:0 18px 65px #000b;cursor:auto}
+#desk button,#desk select,#desk input,#desk textarea,#desk a{pointer-events:auto;cursor:pointer}
+#desk h3{margin:0 0 12px;font-weight:500;font-size:22px}
+#desk button,#desk select,#desk textarea,#recStop{background:#ffffff12;color:white;border-radius:12px;border:1px solid #ffffff18;font:inherit;padding:8px 11px;min-height:36px;height:auto}
+#desk button:hover{background:#ffb36f44}
+#desk select{background:#282322;max-width:62%}
+#desk label,#desk .pair{display:flex;align-items:center;justify-content:space-between;margin:8px 0;gap:5px}
+#desk input{accent-color:#ffb375;width:18px;height:18px}
+#desk small{margin:18px 0 10px;border-top:1px solid #ffffff20;padding-top:14px}
+#desk p{font:12px/1.55 system-ui;color:#d5c8be;margin:8px 0}
+#desk textarea{width:100%;cursor:text}
+#desk a{color:#ffc796;display:block;margin:9px 0}
+#desk #record{background:#ffb470;color:#1c0b06;width:100%}
+#recStop{position:fixed;pointer-events:auto;cursor:pointer;left:4%;top:17%;background:#570f13;z-index:6}
+#desk #closeDesk{float:right;padding:7px 12px}
+#desk .pair>*{flex:1}
+@media(max-width:760px){#save,header>svg,#load svg{display:none}header{gap:1px}header b{letter-spacing:2px;font-size:11px}#studioBtn{padding:0 9px}#classic{position:fixed;top:11%;left:4%}#desk{top:2%}}
+</style>
+@@INTRO@@
+@@WORKER@@
+<aside id=desk hidden aria-label="Performance studio">
+<button id=closeDesk aria-label="Close studio">×</button><h3>Studio</h3>
+<details id=transport18><summary>Playback &amp; playlist</summary>
+<div id=audio18></div>
+<style>#audio18 audio{width:100%;height:40px;margin:10px 0}#transport18 button{width:100%;text-align:left;justify-content:start;font-size:12px;margin:3px 0}#transport18 button[aria-pressed=true]{color:#ffbc81;background:#ffb4721f}</style>
+<button data-song="solar">01　Solar Eclipse II · 2.1</button>
+<button data-song="acid">02　Solar Eclipse II — Acid Reactor</button>
+<button data-song="moment">03　This Is the Moment — Techno Overdrive</button>
+<button id=stop19>Stop and rewind</button>
+<div id=status19><strong id=state18></strong><span id=detail19></span><span id=reason19></span></div></details>
+<label>Acid Reactor show<input type=checkbox checked id=score18></label>
+<label id=localRow18 hidden>Use show timing on local copy<input type=checkbox id=local18></label>
+<p id=showNote>Track 02 · Select Acid Reactor in Playlist for timed gestures, speech and lighting. Turn off for standard audio response.</p>
+<label>Character<select id=character17><option value=new>V17 · Genesis</option><option value=old>V16.1</option></select></label>
+<label>Performance<select id=presence17><option value=auto>Auto · Awaken</option><option value=rest>Dormant</option><option value=live>Awakened</option></select></label>
+<p>Press G to compare characters. Auto wakes with the music. Use Rebirth and Cinematic for the full portrait.</p>
+<label>Concert shot<select id=shot14><option value=rebirth>Rebirth</option><option value=wide>Wide</option></select></label>
+<p>Rebirth pulls back for transformations. Choose Wide for the V13 performance framing.</p>
+<label>Rendering<select id=renderMode><option value=cinematic>Cinematic</option><option value=classic>Classic</option></select></label>
+<p>Switch during playback. Classic uses the V12 look and lighter effects.</p>
+<style>
+#desk input[type=checkbox]{appearance:auto;accent-color:#ffb472;flex:none}#desk #duet{margin:14px 0 18px;background:#08070a80;border-radius:15px;padding:14px;border:1px solid #ffb46a42}
+#duet small{margin:0 0 12px;border:none;padding:0}
+#desk #duet button{width:100%;justify-content:flex-start;font-size:13px}
+#duet #voiceStatus,#duet #mixName{overflow-wrap:anywhere;margin:5px 2px 11px}
+#desk #duet #pairPlay{background:#ffb472;color:#140b04;justify-content:center;font-weight:bold}
+#desk #duet #detach{width:auto;font-size:12px;padding:5px 9px}
+#desk button:disabled{opacity:.52;cursor:default}
+#desk .tune{display:grid;grid-template-columns:1fr auto;gap:7px;font-size:13px}
+#desk .tune input{grid-column:1/-1;margin:0;width:100%;height:21px;accent-color:#ffb472;appearance:auto;background:none}
+#desk .tune output,#desk #voiceStatus{color:#ffc18f}
+#desk .tune input::-webkit-slider-thumb{appearance:auto}
+#desk #pairPlay{margin-top:13px}
+#duet #timing p{margin:0 0 8px}
+#desk #timing .pair{margin:5px 0}
+#desk #timing .pair button{justify-content:center;font-size:12px;min-height:28px;padding:5px}
+#desk #mirror15{margin:14px 0;padding:12px;background:#ffbc7810;border-radius:12px}
+#desk #mirror15 button{justify-content:center;width:auto;min-height:32px;padding:6px;font-size:12px}
+#desk #mirror15 output{display:block;font:12px/1.6 monospace;color:#ffcb98}
+#desk #mirror15 .pair{flex-wrap:wrap}
+#desk #mirror15 .pair button{min-width:72px}
+#desk #jawTest{min-height:5px;background:#ffffff18;overflow:hidden;border-radius:4px}
+#jawTest i{display:block;height:5px;background:#ffb472;transform-origin:left;transform:scaleX(0)}
+</style>
+<section id=duet>
+<small>V19　 /　 VOCAL SYNC</small>
+<button id=chooseMix>1　Load full song</button><input type=file accept="audio/*" id=mixFile hidden>
+<p id=mixName>Only the full song plays and records.</p>
+<button id=chooseVoice disabled>2　Load isolated vocals</button><input type=file accept="audio/*" id=voiceFile hidden>
+<p id=voiceStatus role=status>Use the vocal stem from the same export, including any silence at the start.</p>
+<button id=pairPlay hidden>Play from start</button><div id=timing hidden>
+<div class=pair><label><input type=checkbox id=useStem checked> Lip sync</label><button id=detach>Remove</button></div>
+<label class=tune>Timing <output id=shiftValue>0 ms</output><input id=voiceShift type=range min=-2000 max=2000 step=10 value=0></label>
+<div class=pair><button id=earlier>Earlier</button><button id=zeroShift>Reset</button><button id=later>Later</button></div>
+<p>Adjust the lips without moving the song. Mirror takes over while your face is tracked.</p>
+</div>
+<label class=tune>Mouth opening <output id=jawValue>125%</output><input id=jawGain type=range min=50 max=200 step=5 value=125></label>
+<div id=jawTest aria-hidden=true><i id=jawLevel></i></div>
+<div id=mirror15>
+<div class=pair><strong>Mirror · Mode 1</strong><button id=start15>Start mirror</button></div>
+<output id=read15>Camera off</output>
+<p>Face forward. Hold each pose briefly and tap its button. Readings can exceed 100% with a wide opening or added gain. Reloading clears calibration.</p>
+<div class=pair><button id=rest15 disabled>Relaxed</button><button id=open15 disabled>Fully open</button><button id=clear15>Reset</button></div>
+<p id=cal15 role=status>Using default range.</p></div>
+
+</section>
+<small>THE AWAKENING</small>
+<label>Transformation<select id=ritualMode><option value=auto>On drops</option><option value=off>Off</option></select></label>
+<p>In Concert or Director view, the crown appears seven seconds before a detected drop. Try the demo at 0:08.</p>
+<button id=castNow>Start 7-second build</button>
+<details><summary style="cursor:pointer;color:#ffc286">Instrument stems · optional</summary>
+<p>Load a full song first. Choose stems with the same starting point. Only the mix plays. Unassigned parts follow the mix.</p>
+<fieldset id=stemBank disabled style="border:0;padding:0;margin:0"><div id=stemRows></div><button id=clearStems>Clear instrument stems</button></fieldset>
+<p>Bass powers the palms, drums brighten the flames, piano shapes the light trails, guitar moves the serpents and instruments light the fog.</p>
+</details>
+<small>PERFORMANCE</small>
+<label>View<select id=viewMode><option>Concert</option><option>Director</option><option>Avatar</option><option>Green screen</option></select></label>
+<label>Crowd<select id=crowdMode><option value=night>Night</option><option value=classic>Classic</option><option value=video>Video</option><option value=hybrid>Hybrid</option><option value=off>Off</option></select></label><div id=crowdOptions hidden>
+<style>#desk #crowdFile{display:block;width:100%;height:auto;color:#ccc;font:12px Arial}#crowdFile::file-selector-button{background:#ffb472;color:#23170d;padding:10px 13px;border-radius:18px;border:none;cursor:pointer}</style><input type=file id=crowdFile aria-label="Load crowd video" accept="video/*">
+<p id=crowdStatus role=status>Choose a local clip with the audience along the bottom. It loops silently.</p>
+<label class=tune>Edge blend<output id=blendValue>68%</output><input type=range min=10 max=100 value=68 id=crowdBlend></label>
+<label class=tune>Video height<output id=heightText>18%</output><input type=range min=8 max=35 value=18 id=crowdHeight></label>
+</div>
+<label>Living Shadows<input id=livingShadows type=checkbox checked aria-describedby=shadowTip></label>
+<label class=tune for=shadowDepth>Shadow intensity<output id=shadowValue for=shadowDepth>175%</output><input type=range id=shadowDepth min=0 max=300 step=5 value=175 aria-describedby=shadowScale></label>
+<p id=shadowScale>0% keeps the light sweeps. 100% matches V16. Higher values deepen the shadows.</p>
+<p id=shadowTip>Press S during playback to compare. Phone screens stay lit.</p>
+
+<label>World<select id=theme><option>Genesis</option><option>Singularity</option><option>Atlantis</option><option>Inferno</option><option>Eden</option><option>Ascension</option></select></label>
+<label>Estimate vocals from mix<input type=checkbox id=sing></label>
+<label>Raven &amp; armor sequence<input type=checkbox id=raven checked></label>
+<p id=cueText></p>
+<div class=pair><button id=lipCam>Mirror face</button><button id=awaken>Awakening</button></div>
+<p>For lip sync, select Mirror face. Reopen Studio to calibrate your mouth. For Awakening, play music and lift a hand beside your head before a drop.</p>
+<textarea id=lyrics rows=2 placeholder="Optional timed lyrics · [00:12.50] Line" aria-label="Timed lyrics"></textarea>
+<small>LIVE INPUT</small>
+<div class=pair><button id=mic>Microphone</button><button id=share>Tab audio</button></div>
+<div class=pair><button id=midi>MIDI</button><button id=project>Projector</button></div>
+<p id=liveText>Live audio drives lights and movement. MIDI notes 60–65 select worlds. Select multiple songs in Load audio to queue them.</p>
+<small>STAGE RECORDING</small>
+<label>Format<select id=format><option>1080p landscape</option><option>1080p portrait</option><option>720p landscape</option><option>4K landscape</option></select></label>
+<button id=record>Start recording</button><button hidden id=recSave>Save last take</button>
+<p>Real-time capture of the stage and active audio, including live input if selected. Use 720p on slower devices.</p>
+</aside>
+<button id=recStop hidden>● Stop recording</button>
+<canvas id=stage></canvas>
+<header><svg style="width:39px;height:36px" viewBox="0 0 40 36" fill="none"><path d="M2 4L20 33 38 4H31L20 22 9 4Z M15 4H25L20 12Z" stroke="none" fill="#ffb472"/></svg><b>VESPER</b>
+<button id=classic title="Previous versions" aria-expanded="false">Versions</button><button id=load><svg viewBox="0 0 24 24"><path d="M12 16V3M7 8l5-5 5 5M4 15v5h16v-5"/></svg>Load audio</button>
+<input type=file accept="audio/*" hidden id=file multiple>
+<button id=studioBtn aria-label="Studio · V19.0" title="Studio">Studio · V19.0</button><button id=camera aria-label="Camera modes" aria-controls=panel aria-expanded=false title="Camera modes"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="13" height="14" rx="3"/><path d="M15 10l7-4v12l-7-4Z"/></svg></button><button id=save title="Download offline HTML" aria-label="Download offline HTML"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></button>
+<button id=full title="Fullscreen (F)" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg></button></header>
+<div id=msg role=status hidden></div>
+<footer><button id=resume19 hidden>▶　Resume <span id=position19></span></button><div class=row>
+<button id=play aria-label="Play" title="Play / pause (Space)"><svg viewBox="0 0 24 24"><path id=shape d="M6 4L20 12 6 20Z"/></svg></button>
+<button class=info id=trackPicker aria-expanded=false aria-controls=songs182><small><b class=playlist>Playlist ▴</b><span id=kind>01 / 03</span></small><span id=song>Solar Eclipse II · 2.1</span></button>
+<div id=songs182 hidden role=group aria-label="Choose song">
+<button data-song=solar>01　Solar Eclipse II · 2.1</button>
+<button data-song=acid>02　Solar Eclipse II — Acid Reactor</button>
+<button data-song=moment>03　This Is the Moment — Techno Overdrive</button>
+</div>
+<div class=tools><button id=fx title="Reduce motion and light intensity" aria-pressed=false aria-label="Reduced effects"><svg viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button><i></i>
+<button id=mute aria-label="Mute" title="Mute (M)"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path id=waves d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
+<input type=range id=volume aria-label=Volume min=0 max=1 step=.01 value=.75 style="--v:75%"></div></div>
+<div class="row timeline"><span id=now>0:00</span><input id=seek aria-label=Seek type=range min=0 max=1 step=.0001 value=0 style="--v:0%"><span id=end>1:00</span></div></footer><nav hidden id=archive aria-label="Previous versions"><a href=acid-reactor.html>18.2　Acid Reactor</a><a href=genesis.html>17.1　Genesis</a><a href=genesis-v17.html>17　Genesis</a><a href=shadow-intensity.html>16.1　Intensity</a><a href=living-shadows.html>16　Living Shadows</a><a href=apotheosis-expression.html>15.3　Expression</a><a href=apotheosis-gaze.html>15.2　Gaze</a><a href=apotheosis-mirror.html>15.1　Mirror</a><a href=apotheosis.html>15　Apotheosis</a><a href=rebirth.html>14　Rebirth</a><a href=cinematic.html>13　Cinematic</a><a href=origin.html>12　Origin</a><a href=awakening.html>11　The Awakening</a><a href=night.html>10　Night Crowd</a><a href=index.html>09　Vocal Sync</a><a href=avatar.html>08　Avatar Studio</a><a href=mirror.html>07　Camera original</a><a href=classic.html>01　Classic</a><a href=robot.html>02　3D robot</a><a href=crowd.html>03　Live crowd</a><a href=dj.html>04　DJ</a><a href=pyro.html>05　Pyrotechnics</a><a href=glass.html>06　Breaking glass</a></nav>
+<style>#archive{position:fixed;z-index:6;right:4%;top:calc(4% + 48px);background:#100e10f5;border:1px solid #ffffff35;padding:10px;border-radius:16px;max-height:68vh;overflow:auto}#archive a{display:block;padding:11px 18px;text-decoration:none;color:white;cursor:pointer}#archive a:hover{background:#ffffff14;color:#ffb472;border-radius:8px}@media(max-width:600px){#archive{top:21%;left:4%;right:auto}}</style>
+<script>
+const versions=document.getElementById("classic"),historyPanel=document.getElementById("archive");
+function versionsOpen(on){historyPanel.hidden=!on;versions.setAttribute('aria-expanded',on)}
+versions.onclick=()=>{versionsOpen(historyPanel.hidden);document.getElementById("panel").hidden=true};
+document.addEventListener("pointerdown",e=>{if(!historyPanel.contains(e.target)&&e.target!==versions)versionsOpen(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")versionsOpen(false)});
+</script><style>
+#msg{top:auto;bottom:24%;max-width:94%;width:max-content;pointer-events:none}
+#panel,#liveCam{position:fixed;z-index:5;right:4%;background:#100e10f5;border:1px solid #ffffff35;box-shadow:0 12px 48px #0007}
+#panel{top:calc(4% + 51px);width:min(314px,92vw);padding:16px;border-radius:19px;max-height:73vh;overflow:auto}
+#panel button{width:100%;justify-content:flex-start;border-radius:11px;padding:8px 10px;gap:12px}
+#panel button[aria-pressed=true],#camera[aria-expanded=true]{background:#ffb47224;color:#ffc38e}
+#panel p{margin:10px 8px;font-size:12px;line-height:1.5;color:#ccc}
+#panel small{margin:5px 9px 9px}#liveCam{top:4%;font-size:12px;height:35px;color:#ffd1ac;gap:7px;padding:0 12px}
+#liveCam:before{content:'';width:7px;height:7px;border-radius:50%;background:#ff8463}
+#panel button,#liveCam{pointer-events:auto;cursor:pointer}#stopCam{color:#ffaf93}body:has(#liveCam:not([hidden])) header{padding-right:192px}
+@media(max-width:830px){body:has(#liveCam:not([hidden])) header{padding-right:0}#liveCam{top:calc(4% + 48px)}#panel{top:calc(4% + 88px);max-height:64vh}}
+@media(max-width:600px){#classic{position:fixed;top:12%;left:4%}#save{display:none}#load svg{display:none}header{left:2%;right:2%}header button{padding:0 5px}}
+</style>
+<button id=liveCam hidden title="Stop camera" aria-label="Stop camera"></button>
+<section id=panel hidden aria-label="Camera modes">
+<small>CAMERA • LIVE CONTROL</small>
+<button data-mode="1">1　 Mirror face &amp; lips</button>
+<button data-mode="2">2　 Follow me</button>
+<button data-mode="3">3　 Copy my dance</button>
+<p>Choose a mode to start your camera. Video stays on this device. Camera frames stay private. Recording captures the stage only.</p>
+<button data-mode="4">4　 The Awakening</button><button id=stopCam hidden>Stop camera</button></section>
+<script>
+@@PLAYER@@
+</script>
+@@THREE@@
+<script>
+@@STAGE@@
+</script>@@LICENSES@@</html>
