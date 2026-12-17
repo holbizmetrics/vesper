@@ -44,11 +44,11 @@ $('full').onclick = async () => {
   } catch (error) { say('Fullscreen unavailable · '+error.name) }
 }
 $('fx').setAttribute('aria-pressed',low)
-$('fx').onclick = () => {
+onControl('click', 'fx', () => {
   low = !low
   $('fx').setAttribute('aria-pressed',low)
   say(low ? 'Reduced effects' : 'Full effects')
-}
+})
 $('save').onclick = () => {
   if (location.protocol !== 'file:') {
     location.href = 'https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V19.zip'
