@@ -1,4 +1,12 @@
-# VESPER V16 · Living Shadows
+# VESPER V16.1 · Living Shadows
+
+[Play V16.1](https://holbizmetrics.github.io/vesper/shadow-intensity.html) · [Download V16.1 with both songs](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V16.1.zip)
+
+Adjust **Studio → Performance → Shadow intensity** from 0% to 300%. At 0% the light sweeps continue without cast shadows. At 100% you get V16 lighting. The darker default is 175%. Your browser remembers the setting when local storage is available.
+
+Press **S** to switch the whole effect off or restore your setting. Phone screens keep their own light.
+
+## VESPER V16 · Living Shadows
 
 [Play V16](https://holbizmetrics.github.io/vesper/living-shadows.html) · [Download V16 with both songs](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V16.zip)
 
