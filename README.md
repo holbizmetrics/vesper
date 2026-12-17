@@ -1,6 +1,12 @@
-# VESPER V17 · Genesis
+# VESPER V17.1 · Genesis
 
-[Play V17](https://holbizmetrics.github.io/vesper/genesis.html) · [Download V17 with both songs](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V17.zip)
+[Play Genesis](https://holbizmetrics.github.io/vesper/genesis.html) · [Download V17.1 with all three songs](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V17.1.zip)
+
+Press Play for **Solar Eclipse II · 2.1**. Use **Playlist** beside Play to switch to **This Is the Moment — Techno Overdrive** or **Solar Eclipse — Original**.
+
+## VESPER V17 · Genesis
+
+[Play V17](https://holbizmetrics.github.io/vesper/genesis-v17.html) · [Download V17 with both songs](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V17.zip)
 
 In **Studio → Crowd**, select **Video** or **Hybrid** and load a local crowd clip. **Edge blend** controls how gradually the footage fades into the stage. Try 85% for a softer transition or reduce it to keep more detail in raised hands. Adjust **Video height** to place the crowd below the DJ. The clip loops silently and stays on your device.
 
