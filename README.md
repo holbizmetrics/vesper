@@ -1,4 +1,12 @@
-# VESPER V16.1 · Living Shadows
+# VESPER V17 · Genesis
+
+[Play V17](https://holbizmetrics.github.io/vesper/genesis.html) · [Download V17 with both songs](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V17.zip)
+
+In **Studio → Crowd**, select **Video** or **Hybrid** and load a local crowd clip. **Edge blend** controls how gradually the footage fades into the stage. Try 85% for a softer transition or reduce it to keep more detail in raised hands. Adjust **Video height** to place the crowd below the DJ. The clip loops silently and stays on your device.
+
+Press **G** to compare the Genesis character with V16.1. In the **Rebirth** concert shot, **Auto · Awaken** starts with Vesper at rest and lets her wake with the music. Select **Dormant** or **Awakened** to choose the pose while listening. Camera tracking takes priority.
+
+## VESPER V16.1 · Living Shadows
 
 [Play V16.1](https://holbizmetrics.github.io/vesper/shadow-intensity.html) · [Download V16.1 with both songs](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V16.1.zip)
 
