@@ -1,6 +1,6 @@
-# VESPER V18.1 · Acid Reactor
+# VESPER V18.2 · Acid Reactor
 
-[Play V18.1](https://holbizmetrics.github.io/vesper/acid-reactor.html?v=18.1) · [Download V18 with all three songs](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V18.zip)
+[Play V18.2](https://holbizmetrics.github.io/vesper/acid-reactor.html?v=18.2) · [Download V18 with all three songs](https://raw.githubusercontent.com/holbizmetrics/vesper/main/downloads/Vesper-V18.zip)
 
 Press Play for **Solar Eclipse II · 2.1**. Open **Playlist** and choose **02 · Solar Eclipse II — Acid Reactor** for a 5-minute performance with gestures, hand-timed mouth movements and stage lighting synchronized to the remix. Try the interruption at 3:24 and the drop at 4:40. Toggle **Acid Reactor show** in Studio to compare it with the regular visualizer.
 
