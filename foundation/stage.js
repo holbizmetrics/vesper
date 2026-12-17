@@ -213,27 +213,51 @@ function patch(m,n,k,fn){
  for(let y=0;y<=k;y++)for(let x=0;x<=n;x++)p.setXYZ(j++,...fn(x/n,y/k));
  p.needsUpdate=true;g.computeVertexNormals()})
 }
-let roundLip=0,lipShift=0,lipBias=0,flare=0,restNose=[],wide=0,shut=0,tilt=0,sway=0,eyeShut=[0,0],voiceAvg=.4;let smile=.13,opening=.12,lift=.1,lookX=0,lookY=0,blink=0;
+// Rule it keeps: the mouth changes shape only by easing toward a target. Nothing can set a part outright,
+// so the lips cannot jump between two frames. Everything that draws the mouth reads the parts.
+class MouthShape{
+ #opening=.12;#roundLip=0;#wide=0;#shut=0;#lipBias=0;#lipShift=0
+ get opening(){return this.#opening}    // jaw drop, 0 closed
+ get roundLip(){return this.#roundLip}  // lips pushed forward, as for "oo"
+ get wide(){return this.#wide}          // corners pulled apart
+ get shut(){return this.#shut}          // lips pressed together, as for "m"
+ get lipBias(){return this.#lipBias}    // one corner higher than the other
+ get lipShift(){return this.#lipShift}  // whole mouth moved sideways
+ // moves one part the fraction `rate` of the way toward `target`
+ ease(part,target,rate){
+  switch(part){
+   case 'opening':this.#opening+=(target-this.#opening)*rate;break
+   case 'roundLip':this.#roundLip+=(target-this.#roundLip)*rate;break
+   case 'wide':this.#wide+=(target-this.#wide)*rate;break
+   case 'shut':this.#shut+=(target-this.#shut)*rate;break
+   case 'lipBias':this.#lipBias+=(target-this.#lipBias)*rate;break
+   case 'lipShift':this.#lipShift+=(target-this.#lipShift)*rate;break
+   default:throw new Error('MouthShape.ease: no mouth part named '+part)
+  }
+ }
+}
+const mouthShape=new MouthShape;
+let flare=0,restNose=[],tilt=0,sway=0,eyeShut=[0,0],voiceAvg=.4;let smile=.13,lift=.1,lookX=0,lookY=0,blink=0;
 const jaw=[];
 let vert=mask.geometry.attributes.position;
 for(let i=0;i<vert.count;i++){
  let y=vert.getY(i);if(y<-.48)jaw.push([i,y,Math.min(1,(-y-.48)*4)*Math.max(0,vert.getZ(i))])
 }
 function mouth(u,v,side){
- let h=2*u-1,x=h*((cinematic?.254:.25)+smile*.038+wide*.12-roundLip*.083-.021*opening)+lipShift*.06,w=(1-h*h)**(.88-.33*roundLip);
- let y=-.514-((cinematic?.073:.089)+.038*opening)*h*h+smile*.135*h*h+.007*bell(Math.abs(h)-.29,.19)+h*lipBias*.053+.019*opening*w;
- let gap=w*(.002+.238*opening+.014*roundLip),thick=(side===1?.115-.021*bell(h,.14)+.006*bell(Math.abs(h)-.31,.21):.099+.008*bell(h,.44))*(1-.38*shut+.22*roundLip);
+ let h=2*u-1,x=h*((cinematic?.254:.25)+smile*.038+mouthShape.wide*.12-mouthShape.roundLip*.083-.021*mouthShape.opening)+mouthShape.lipShift*.06,w=(1-h*h)**(.88-.33*mouthShape.roundLip);
+ let y=-.514-((cinematic?.073:.089)+.038*mouthShape.opening)*h*h+smile*.135*h*h+.007*bell(Math.abs(h)-.29,.19)+h*mouthShape.lipBias*.053+.019*mouthShape.opening*w;
+ let gap=w*(.002+.238*mouthShape.opening+.014*mouthShape.roundLip),thick=(side===1?.115-.021*bell(h,.14)+.006*bell(Math.abs(h)-.31,.21):.099+.008*bell(h,.44))*(1-.38*mouthShape.shut+.22*mouthShape.roundLip);
  let yy=y+(side?(side===1?0:-gap)+side*thick*v*w:-gap*v);
  // Follow the jaw surface as it descends, keeping the mouth in front of the face.
- const rest=yy<-.48?-.48+(yy+.48)/(1+.69*opening):yy;
- const lip=front(x,rest,.012+w*(side?.053*(1-v)+.034*sin(pi*v):.042)+w*(.073*roundLip+.022*opening)*(side?1-v:1));
+ const rest=yy<-.48?-.48+(yy+.48)/(1+.69*mouthShape.opening):yy;
+ const lip=front(x,rest,.012+w*(side?.053*(1-v)+.034*sin(pi*v):.042)+w*(.073*mouthShape.roundLip+.022*mouthShape.opening)*(side?1-v:1));
  lip[1]=yy;return lip
 }
 for(let side of [0,1,-1])patch(side?lipInk:new T.MeshBasicMaterial({color:0x190e11,side:T.DoubleSide}),46,10,(u,v)=>mouth(u,v,side));
 flex.push(()=>{
  const l=mouth(0,0,1),r=mouth(1,0,1),bottom=mouth(.5,1,-1);
- const restY=y=>y<-.48?-.48+(y+.48)/(1+.69*opening):y;
- porcelain.uniforms.motion.value.set((l[0]+r[0])*.5,(r[0]-l[0])*.5,opening,flare);
+ const restY=y=>y<-.48?-.48+(y+.48)/(1+.69*mouthShape.opening):y;
+ porcelain.uniforms.motion.value.set((l[0]+r[0])*.5,(r[0]-l[0])*.5,mouthShape.opening,flare);
  porcelain.uniforms.edges.value.set(restY(l[1]),restY(r[1]),restY(bottom[1]-.026));
 });
 function mouthShade(teeth){
@@ -248,7 +272,7 @@ function mouthShade(teeth){
 }
 const ivory=mouthShade(true),tongue=mouthShade(false);
 for(let lower of [0,1])patch(lower?tongue:ivory,24,3,(u,v)=>{
- let h=u*2-1,taper=1-h*h,show=Math.min(1,opening*3);
+ let h=u*2-1,taper=1-h*h,show=Math.min(1,mouthShape.opening*3);
  let p=mouth(.5+h*(lower?.32:.384),lower?1-.245*v*taper*show:.19*v*taper*show*(1-.095*Math.pow(Math.abs(cos(u*19)),8)),0);
  p[2]+=.007;return p
 });
@@ -1842,8 +1866,8 @@ const mirror15Control=(()=>{
    if(desk.hidden)return;
    $('start15').textContent=vision.mode()===1?'Stop mirror':'Start mirror';
    $('rest15').disabled=$('open15').disabled=!on;
-   $('read15').textContent=(on?'Camera '+Math.round(raw*100)+'%':vision.mode()===1?'Looking for face':'Mirror off')+' · Jaw '+Math.round(opening*100)+'%';
-   $('jawLevel').style.transform='scaleX('+Math.min(1,opening)+')'
+   $('read15').textContent=(on?'Camera '+Math.round(raw*100)+'%':vision.mode()===1?'Looking for face':'Mirror off')+' · Jaw '+Math.round(mouthShape.opening*100)+'%';
+   $('jawLevel').style.transform='scaleX('+Math.min(1,mouthShape.opening)+')'
   }}
  }
 })();
@@ -1893,15 +1917,15 @@ function perform(dt,press){
  const blendLip=(base,cam)=>base+(cam-base)*camLip.mix;
  const baseOpen=guided?guided[0]*strength:voice?vowel*strength:.068+.057*breath+mid*.22;
  const aperture=blendLip(Math.min(1.23,baseOpen),Math.min(1.23,camLip.value*strength));
- opening+=(aperture-opening)*(guided?1-Math.exp(-dt*43):fast);
+ mouthShape.ease('opening',aperture,(guided?1-Math.exp(-dt*43):fast));
  camLip.display();
  smile+=(((autoSmile+.61*acid18.smirk)*(1-facial)+facial*limit(avg('mouthSmile')*1.12-avg('mouthFrown')*.77))-smile)*k;
  
- roundLip+=(blendLip(guided?guided[1]:voice?vowel*Math.max(0,limit((band(8,24)-band(45,80))*2)):0,camLip.round)-roundLip)*fast;
- wide+=(blendLip(guided?guided[2]*.39:0,camLip.width)-wide)*fast;
- lipBias+=((shape('mouthSmileLeft')-shape('mouthSmileRight'))*facial-lipBias)*k;
- lipShift+=((shape('mouthRight')-shape('mouthLeft'))*facial-lipShift)*k;
- shut+=(blendLip(guided?guided[3]:0,camLip.seal)-shut)*fast;
+ mouthShape.ease('roundLip',blendLip(guided?guided[1]:voice?vowel*Math.max(0,limit((band(8,24)-band(45,80))*2)):0,camLip.round),fast);
+ mouthShape.ease('wide',blendLip(guided?guided[2]*.39:0,camLip.width),fast);
+ mouthShape.ease('lipBias',(shape('mouthSmileLeft')-shape('mouthSmileRight'))*facial,k);
+ mouthShape.ease('lipShift',(shape('mouthRight')-shape('mouthLeft'))*facial,k);
+ mouthShape.ease('shut',blendLip(guided?guided[3]:0,camLip.seal),fast);
  flare+=((mirror?Math.max(avg('noseSneer'),d.nostril*(1-.85*Math.abs(smile)))*facial:.06+.055*breath)-flare)*mix;
  lift+=((.1+.16*sin(clock3*1.38))*(1-facial)+facial*limit(shape('browInnerUp')*1.4-avg('browDown'))-lift)*k;
  for(let i=0;i<2;i++)eyeShut[i]=autoBlink*(1-facial)+facial*Math.max(0,limit(shape(i?'eyeBlinkRight':'eyeBlinkLeft')*1.52-.062));
@@ -1911,7 +1935,7 @@ function perform(dt,press){
  blink=(eyeShut[0]+eyeShut[1])/2;
  lookX+=((follow?limit(d.x*1.8)*.054*weight:(m===4?handSide:-1)*.042*press+.014*Math.tanh(sin(clock3*1.2)*6))-lookX)*k;
  lookY+=((follow?-limit(d.y*2)*.019*weight: .001+.006*sin(clock3*.87))-lookY)*k;
- for(let [i,y,w] of jaw)vert.setY(i,y-.194*opening*w);
+ for(let [i,y,w] of jaw)vert.setY(i,y-.194*mouthShape.opening*w);
  vert.needsUpdate=true;mask.geometry.computeVertexNormals();flex.forEach(fn=>fn());
 }
 function moveArm(s,a,elbow,wrist,dt){

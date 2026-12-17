@@ -107,15 +107,17 @@ for (const name of wanted) {
   for (const [key, lines] of Object.entries(by)) console.log('  ' + key.padEnd(44) + lines.join(', '))
   console.log('RECORD: ' + name + ' uses=' + uses.length + ' writes=' + uses.filter(u => u.kind.includes('write')).length + ' declared=' + uses.filter(u => u.kind === 'declared').length + ' places=' + Object.keys(by).length)
 }
-for (const [name, expression] of Object.entries(rewrites)) {
-  const reads = found[name].filter(use => use.kind === 'read'), kept = found[name].filter(use => use.kind !== 'read')
-  for (const file of new Set(reads.map(use => use.path))) {
-    let text = fs.readFileSync(file, 'utf8')
-    for (const use of reads.filter(u => u.path === file).sort((a, b) => b.start - a.start)) {
-      if (text.slice(use.start, use.end) !== name) { console.log('REFUSED: text moved under', file, use.line); process.exit(3) }
-      text = text.slice(0, use.start) + expression + text.slice(use.end)
-    }
-    fs.writeFileSync(file, text)
+// All names are rewritten in one pass per file, last position first, because every replacement moves the text after it.
+const planned = Object.entries(rewrites).flatMap(([name, expression]) => found[name].filter(use => use.kind === 'read').map(use => ({ ...use, name, expression })))
+for (const file of new Set(planned.map(use => use.path))) {
+  let text = fs.readFileSync(file, 'utf8')
+  for (const use of planned.filter(u => u.path === file).sort((a, b) => b.start - a.start)) {
+    if (text.slice(use.start, use.end) !== use.name) { console.log('REFUSED, nothing written: text is not', use.name, 'at', file, use.line); process.exit(3) }
+    text = text.slice(0, use.start) + use.expression + text.slice(use.end)
   }
-  console.log('REWRITE: ' + name + ' -> ' + expression + ' reads-rewritten=' + reads.length + ' LEFT FOR HAND=' + kept.length + (kept.length ? ' (' + kept.map(u => u.file + ':' + u.line + ' ' + u.kind).join(', ') + ')' : ''))
+  fs.writeFileSync(file, text)
+}
+for (const [name, expression] of Object.entries(rewrites)) {
+  const kept = found[name].filter(use => use.kind !== 'read')
+  console.log('REWRITE: ' + name + ' -> ' + expression + ' reads-rewritten=' + planned.filter(u => u.name === name).length + ' LEFT FOR HAND=' + kept.length + (kept.length ? ' (' + kept.map(u => u.file + ':' + u.line + ' ' + u.kind).join(', ') + ')' : ''))
 }
