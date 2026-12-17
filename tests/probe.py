@@ -4,7 +4,7 @@ Reports facts only, changes nothing: which graphics renderer the browser used, w
 a click, the drawing-buffer size against the window, whether the visible controls are wired, and how long frames take.
 Writes one screenshot per moment into the folder given as the third argument.
 
-Usage: python tests/probe.py <url> <label> <output-folder> [--click-start] [--seconds N]
+Usage: python tests/probe.py <url> <label> <output-folder> [--click-start] [--seconds N] [--headed]
 BROWSER may name the browser executable; default is the installed Chrome.
 """
 import json
@@ -60,9 +60,10 @@ FRAMES = """(ms) => new Promise(done => {
 
 errors = []
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=browser_path, headless=True,
-                                 args=['--headless=new', '--autoplay-policy=no-user-gesture-required',
-                                       '--window-size=1600,900'])
+    headed = '--headed' in sys.argv
+    browser = pw.chromium.launch(executable_path=browser_path, headless=not headed,
+                                 args=([] if headed else ['--headless=new']) +
+                                 ['--autoplay-policy=no-user-gesture-required', '--window-size=1600,900'])
     page = browser.new_page(viewport={'width': 1600, 'height': 900})
     page.on('pageerror', lambda error: errors.append(str(error)[:200]))
     page.goto(url, wait_until='load', timeout=120000)
