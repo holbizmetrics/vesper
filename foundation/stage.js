@@ -1595,6 +1595,26 @@ const showFX=(()=>{
  return {detect,sky,stageFire,fireLights,curtain,output:()=>transport.output}
 })();
 
+// Rule it keeps: one glass hit per break, started early so its loudest instant lands on the break,
+// and never while the music is paused or muted. It plays beside the music, so the beat detection does not hear it.
+class GlassSound{
+ #clip;#lead;#level;#armed=true
+ // lead: seconds from the start of the file to its loudest instant; level: 0..1 against the music volume
+ constructor({source,lead,level}){this.#clip=new Audio(source);this.#clip.preload='auto';this.#lead=lead;this.#level=level}
+ // sinceBreak: seconds since the glass broke, negative while the cracks still grow
+ follow(sinceBreak,music){
+  if(sinceBreak< -this.#lead){this.#armed=true;return}
+  if(!this.#armed||music.paused)return;
+  this.#armed=false;
+  if(sinceBreak>=.25||music.muted)return;      // jumped in after the break, or muted: this break stays silent
+  this.#clip.volume=Math.min(1,music.volume*this.#level);
+  this.#clip.currentTime=Math.max(0,sinceBreak+this.#lead);
+  this.#clip.play().catch(error=>transport.report('Glass sound',error))
+ }
+}
+// Sound: 'Glass Cinematic Hit' by lordsonny (Pixabay 161212), chosen by Holger 2026-12-18.
+// lead and level are measured from the file: loudest 50 ms at .40 s, sample peak at full scale.
+const glassSound=new GlassSound({source:'audio/glass-hit.mp3',lead:.40,level:.5});
 const glass=(()=>{
  let cue=Infinity,origin;
  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
@@ -1646,7 +1666,8 @@ const glass=(()=>{
  }
  function randomLength(){return rand()**4*18}
  function draw(){
-  let d=age();if(danceZoom>.3||d< -2.45||d>2.55){origin=null;return}
+  let d=age();if(danceZoom<=.3)glassSound.follow(d,music);
+  if(danceZoom>.3||d< -2.45||d>2.55){origin=null;return}
   if(d<0||!origin)origin=screen(tips[tracked?.mode===4&&handSide===1?5:0]);
   ctx.save();ctx.translate(...origin);
   let f=ease((d+2.45)/2.45);

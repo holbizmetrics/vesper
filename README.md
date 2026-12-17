@@ -158,4 +158,6 @@ The static GitHub Pages source is `/docs`. No build step is needed. HTTPS or loc
 
 The HTML files include Three.js with its MIT notice where used. Camera-enabled versions bundle MediaPipe Tasks Vision and landmark models and include the Apache 2.0 license.
 
+V19.2 plays `docs/audio/glass-hit.mp3` when the glass breaks: "Glass Cinematic Hit" by lordsonny, Pixabay sound effect 161212, used under the Pixabay Content License.
+
 V9 includes the MIT-licensed [HeadAudio](https://www.npmjs.com/package/@met4citizen/headaudio) 1.1.0 classifier, MFCC and ring buffer modules and mixed English model by Mika Suominen. The offline worker uses these components to generate time-aligned mouth shapes. The license is embedded in the HTML.
