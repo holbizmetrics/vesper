@@ -476,11 +476,11 @@ const ritual=(()=>{
  const fx={amount:0,grip:0,flash:0,age:100,reset};
  const mode=$('ritualMode');
  let manual=Infinity;
- $('castNow').onclick=()=>{
+ controlBoard.on('click','castNow',()=>{
   if(low||inputLive||tracked&&weight>.1&&tracked.mode>=3){say('Use full effects and exit live input or dance control first.');return}
   if(music.duration-music.currentTime<7.5){say('Seek earlier for the seven-second build.');return}
   view.selectedIndex=0;mode.value='auto';manual=music.currentTime+7;openDesk(false);if(music.paused)transport.play()
- };
+ });
  function reset(){
   manual=Infinity;
   jobs.clear();tracks.clear();
@@ -509,7 +509,7 @@ const ritual=(()=>{
    }catch{if(jobs.get(name)===token)out.textContent='Error · Mix'}
   }
  }
- $('clearStems').onclick=reset;
+ controlBoard.on('click','clearStems',reset);
  function value(name,fallback){
   const data=tracks.get(name);if(!data||inputLive)return Math.min(1,fallback);
   const i=Math.floor(music.currentTime*50);return Math.max(data[i]||0,.82*(data[i-1]||0),.55*(data[i-2]||0))
@@ -1334,14 +1334,14 @@ const audience=(()=>{
  music.addEventListener('play',syncVideo);music.addEventListener('pause',syncVideo);
  height.oninput=()=>$('heightText').textContent=height.value+'%';
 
- $('crowdFile').onchange=e=>{
+ controlBoard.on('change','crowdFile',e=>{
   const file=e.target.files[0];if(!file)return;
   if(clip.src)URL.revokeObjectURL(clip.src);
   $('crowdStatus').textContent='Opening clip…';
   clip.onloadeddata=()=>{if(music.paused&&!inputLive)clip.currentTime=.04;$('crowdStatus').textContent=file.name+' · muted loop';syncVideo()};
   clip.onerror=()=>$('crowdStatus').textContent='Cannot play this clip. Try MP4 or WebM.';
   clip.src=URL.createObjectURL(file);e.target.value=''
- };
+ });
  const strip=document.createElement('canvas'),sc=strip.getContext('2d');
  const blend=$('crowdBlend');
  blend.oninput=()=>$('blendValue').textContent=blend.value+'%';
@@ -1746,12 +1746,12 @@ const mist=(()=>{
 })();
 
 const vision=(()=>{
- const panel=$('panel'),camBtn=$('camera'),live=$('liveCam'),video=document.createElement('video'),buttons=[...panel.querySelectorAll('[data-mode]')];
+ const panel=$('panel'),live=$('liveCam'),video=document.createElement('video'),buttons=[...panel.querySelectorAll('[data-mode]')];
  video.playsInline=true;video.muted=true;
  let stream,mode=0,session=0,loaded,detector,models={},lastFrame=-1,lastRun=0,sample,seen=-Infinity;
- function menu(on){panel.hidden=!on;camBtn.setAttribute('aria-expanded',on);wake()}
- camBtn.onclick=()=>menu(panel.hidden);
- document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!camBtn.contains(e.target))menu(false)});
+ function menu(on){panel.hidden=!on;$('camera').setAttribute('aria-expanded',on);wake()}
+ controlBoard.on('click','camera',()=>menu(panel.hidden));
+ document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!$('camera').contains(e.target))menu(false)});
  function state(msg){
   live.hidden=$('stopCam').hidden=!mode;live.textContent=msg+'  ×';
   for(let b of buttons)b.setAttribute('aria-pressed',+b.dataset.mode===mode)
@@ -1760,7 +1760,7 @@ const vision=(()=>{
   awakening=Infinity;session++;mode=0;sample=null;detector=null;seen=-Infinity;
   if(stream)stream.getTracks().forEach(t=>t.stop());video.srcObject=stream=null;state('');menu(false)
  }
- live.onclick=$('stopCam').onclick=stop;
+ controlBoard.on('click','liveCam',stop);controlBoard.on('click','stopCam',stop);
  window.addEventListener('pagehide',stop);
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape')menu(false);
@@ -1846,9 +1846,9 @@ const mirror15Control=(()=>{
   if(open)full=value;else relaxed=value;
   $('cal15').textContent=label();history=[]
  }
- $('rest15').onclick=()=>save(false);$('open15').onclick=()=>save(true);
- $('clear15').onclick=()=>{relaxed=full=null;history=[];$('cal15').textContent=label()};
- $('start15').onclick=()=>{if(vision.mode()===1)$('stopCam').click();else document.querySelector('[data-mode="1"]').click()};
+ controlBoard.on('click','rest15',()=>save(false));controlBoard.on('click','open15',()=>save(true));
+ controlBoard.on('click','clear15',()=>{relaxed=full=null;history=[];$('cal15').textContent=label()});
+ controlBoard.on('click','start15',()=>{if(vision.mode()===1)$('stopCam').click();else document.querySelector('[data-mode="1"]').click()});
  let mix=0,raw=0,round=0,width=0,seal=0;
  return function(live,dt,compress,pucker){
   const on=live?.mode===1,now=performance.now();
@@ -1974,8 +1974,8 @@ function openDesk(show){
  desk.hidden=!show;$('studioBtn').setAttribute('aria-expanded',String(show));
  if(show)$('closeDesk').focus({preventScroll:true});else if(restore)$('studioBtn').focus({preventScroll:true});
  if(show)desk.scrollTop=0;wake();if(show){clearTimeout(timer);$('panel').hidden=true;versionsOpen(false)}}
-$('studioBtn').onclick=()=>openDesk(desk.hidden);
-$('closeDesk').onclick=()=>openDesk(false);
+controlBoard.on('click','studioBtn',()=>openDesk(desk.hidden));
+controlBoard.on('click','closeDesk',()=>openDesk(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openDesk(false)});
 desk.addEventListener('keydown',e=>{
  if(e.key!=='Escape')e.stopPropagation();
@@ -1985,8 +1985,8 @@ desk.addEventListener('keydown',e=>{
  }
 });
 document.addEventListener('pointerdown',e=>{if(!desk.hidden&&!desk.contains(e.target)&&!$('studioBtn').contains(e.target))openDesk(false)});
-$('lipCam').onclick=()=>{view.selectedIndex=2;openDesk(false);document.querySelector('[data-mode="1"]').click()};
-$('awaken').onclick=()=>{view.selectedIndex=0;openDesk(false);document.querySelector('[data-mode="4"]').click()};
+controlBoard.on('click','lipCam',()=>{view.selectedIndex=2;openDesk(false);document.querySelector('[data-mode="1"]').click()});
+controlBoard.on('click','awaken',()=>{view.selectedIndex=0;openDesk(false);document.querySelector('[data-mode="4"]').click()});
 // Elapsed seconds on the delivered master. All envelopes can be scrubbed.
 const acid18=(()=>{
  const impacts=[38.48,66.46,108.47,150.45,178.43,206.46,222.22,279.94,293.94];
@@ -2075,7 +2075,7 @@ function notice(p){
  noticeSince=0
 }
 music.addEventListener('seeking',()=>{awakening=Infinity;noticeSince=0});
-$('lyrics').oninput=()=>{caption=$('lyrics').value.split('\n').map(l=>l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/)).filter(Boolean).map(m=>[60*m[1]+Number(m[2]),m[3]]).sort((a,b)=>a[0]-b[0])};
+controlBoard.on('input','lyrics',()=>{caption=$('lyrics').value.split('\n').map(l=>l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/)).filter(Boolean).map(m=>[60*m[1]+Number(m[2]),m[3]]).sort((a,b)=>a[0]-b[0])});
 function stopLive(){
  if(!inputLive)return;if(movie)stopTake();let old=inputLive;inputLive=null;old.source.disconnect();old.media.getTracks().forEach(t=>t.stop());old.ctx.close();
  $('mic').textContent='Microphone';$('share').textContent='Tab audio';$('liveText').textContent='Live input stopped.';transport.live('')
@@ -2094,24 +2094,24 @@ async function listen(tab){
  $('mic').textContent=$('share').textContent='Stop input';transport.live(tab?'TAB AUDIO':'LIVE MIC');$('liveText').textContent='Live input active. Stop input here or press Play to return to the track.'
  }catch{media?.getTracks().forEach(t=>t.stop());ctx?.close();say(tab?'Select a tab with audio sharing enabled.':'Microphone unavailable or permission denied.')}
 }
-$('mic').onclick=()=>listen(false);$('share').onclick=()=>listen(true);
-$('midi').onclick=async()=>{
+controlBoard.on('click','mic',()=>listen(false));controlBoard.on('click','share',()=>listen(true));
+controlBoard.on('click','midi',async()=>{
  try{
  if(midiAccess){for(let port of midiAccess.inputs.values())port.onmidimessage=null;midiAccess=null;$('midi').textContent='MIDI';return}
  midiAccess=await navigator.requestMIDIAccess();for(let port of midiAccess.inputs.values())port.onmidimessage=e=>{
  let [type,n,v]=e.data;if((type&240)===144&&v>0&&n>=60&&n<66)theme.selectedIndex=n-60
  };$('midi').textContent='MIDI · '+midiAccess.inputs.size
  }catch{say('MIDI unavailable or permission denied.')}
-};
-$('project').onclick=()=>{
+});
+controlBoard.on('click','project',()=>{
  projector=window.open('','vesperOutput','width=1100,height=680');
  if(!projector)return say('Allow the projector popup to continue.');
  const doc=projector.document,v=doc.createElement('video');doc.body.replaceChildren(v);doc.title='VESPER • Stage';doc.body.style='margin:0;background:black';v.style='width:100vw;height:100vh;display:block';v.autoplay=true;v.muted=true;v.srcObject=stage.captureStream(30);v.ondblclick=()=>v.requestFullscreen();say('Double-click the projector to go fullscreen.')
-};
+});
 function stopTake(){if(movie?.rec.state==='recording')movie.rec.stop()}
-$('recStop').onclick=stopTake;
-$('recSave').onclick=()=>{if(!take)return;const a=document.createElement('a');a.href=take.url;a.download=take.name;a.click()};
-$('record').onclick=async()=>{
+controlBoard.on('click','recStop',stopTake);
+controlBoard.on('click','recSave',()=>{if(!take)return;const a=document.createElement('a');a.href=take.url;a.download=take.name;a.click()});
+controlBoard.on('click','record',async()=>{
  if(movie){stopTake();return}
  let out,stream;
  try{
@@ -2135,7 +2135,7 @@ $('record').onclick=async()=>{
  };
  rec.start(1000);movie={rec,c:surface.getContext('2d'),w,h};$('record').textContent='Stop recording';$('recStop').hidden=false;openDesk(false)
  }catch{stream?.getTracks().forEach(tr=>tr.stop());say('Recording unavailable. Try 720p in Chrome.')}
-};
+});
 window.addEventListener('pagehide',()=>{stopTake();stopLive();projector?.close()});
 const bird3=group(torso),wingPair=[],fans=[],armor=[];
 ell(bird3,black,0,0,0,.16,.19,.32).rotation.x=.55;
@@ -2243,18 +2243,18 @@ function updateShift(){
  const value=+$('voiceShift').value;
  $('shiftValue').textContent=value?Math.abs(value)+' ms '+(value<0?'early':'late'):'0 ms'
 }
-$('voiceShift').oninput=updateShift;
-for(let [name,delta] of [['earlier',-40],['later',40],['zeroShift',0]])$(name).onclick=()=>{
+controlBoard.on('input','voiceShift',updateShift);
+for(let [name,delta] of [['earlier',-40],['later',40],['zeroShift',0]])controlBoard.on('click',name,()=>{
  $('voiceShift').value=delta?+$('voiceShift').value+delta:0;updateShift()
-};
-$('jawGain').oninput=()=>$('jawValue').textContent=$('jawGain').value+'%';
-$('chooseMix').onclick=()=>$('mixFile').click();
-$('mixFile').onchange=e=>{const f=e.target.files[0];if(f){transport.upload([f],false)}e.target.value=''};
-$('chooseVoice').onclick=()=>$('voiceFile').click();
-$('voiceFile').onchange=e=>{const f=e.target.files[0];if(f)analyzeStem(f);e.target.value=''};
-$('detach').onclick=()=>resetGuide({name:$('mixName').textContent});
-$('useStem').onchange=()=>{$('sing').disabled=!!guide&&$('useStem').checked;transport.guide($('sing').disabled)};
-$('pairPlay').onclick=()=>{transport.seek(0);openDesk(false);transport.play()};
+});
+controlBoard.on('input','jawGain',()=>$('jawValue').textContent=$('jawGain').value+'%');
+controlBoard.on('click','chooseMix',()=>$('mixFile').click());
+controlBoard.on('change','mixFile',e=>{const f=e.target.files[0];if(f){transport.upload([f],false)}e.target.value=''});
+controlBoard.on('click','chooseVoice',()=>$('voiceFile').click());
+controlBoard.on('change','voiceFile',e=>{const f=e.target.files[0];if(f)analyzeStem(f);e.target.value=''});
+controlBoard.on('click','detach',()=>resetGuide({name:$('mixName').textContent}));
+controlBoard.on('change','useStem',()=>{$('sing').disabled=!!guide&&$('useStem').checked;transport.guide($('sing').disabled)});
+controlBoard.on('click','pairPlay',()=>{transport.seek(0);openDesk(false);transport.play()});
 async function analyzeStem(file){
  if(!transport.usesTrackAnalysis)return;
  if(movie)return say("Finish recording before loading vocals.");

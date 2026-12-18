@@ -7,6 +7,35 @@ function onControl(type, id, handler) {
   })
 }
 
+// Rule it keeps: a control has one handler per event, found by id at the moment the event happens, so a control
+// whose node was replaced keeps working. Same meaning as node.onclick = handler, but the document holds it.
+// (Astra, 2026-12-18: after the Studio desk's nodes were replaced, #closeDesk and #studioBtn were dead.)
+class ControlBoard {
+  #handlers = new Map()      // event type -> Map of control id -> handler
+
+  on(type, id, handler) {
+    if (!this.#handlers.has(type)) {
+      this.#handlers.set(type, new Map())
+      // capture phase: the control's handler runs before listeners further up, as node.onclick did
+      document.addEventListener(type, event => this.#deliver(type, event), true)
+    }
+    this.#handlers.get(type).set(id, handler)      // a second handler for the same control replaces the first
+  }
+
+  wired(id) { return [...this.#handlers.values()].some(byId => byId.has(id)) }
+
+  #deliver(type, event) {
+    const byId = this.#handlers.get(type)
+    for (let node = event.target; node && node !== document; node = node.parentNode) {
+      const handler = node.id && byId.get(node.id)
+      if (!handler) continue
+      if (handler.call(node, event) === false) event.preventDefault()     // what a property handler's `false` did
+      if (event.cancelBubble) return
+    }
+  }
+}
+const controlBoard = new ControlBoard()
+
 class PlaybackView {
   #last = ''
   #stageReady = false

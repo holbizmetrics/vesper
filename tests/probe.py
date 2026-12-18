@@ -41,8 +41,9 @@ STATE = """() => {
   }
   const ids = %s
   const present = ids.filter(id => document.getElementById(id))
+  // wired either on the node itself (V18.2 to V19.2 at 3c769ec) or through the page's control board (later)
   const wired = present.filter(id => { const e = document.getElementById(id)
-    return e.onclick || e.oninput || e.onchange })
+    return e.onclick || e.oninput || e.onchange || (typeof controlBoard !== 'undefined' && controlBoard.wired(id)) })
   const cover = document.getElementById('cover191')
   return {graphics, stageBuffer, canvases, window: innerWidth + 'x' + innerHeight,
     stageState: document.body.dataset.stage || '(page has no stage gate)',
