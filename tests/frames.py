@@ -5,7 +5,7 @@ seeded Math.random, a fixed performance.now / Date.now and a made-up sound spect
 so two runs of the same page must give the same hashes. A change that claims "no visible difference" must give the
 same hashes as the reference; any other change shows which frame first differs.
 
-Usage: python tests/frames.py <docs folder> <page.html> <output.json> [--frames N] [--save-pictures <folder>]
+Usage: python tests/frames.py <docs folder> <page.html> <output.json> [--frames N] [--save-pictures <folder>] [--song KEY]
                                [--graphics-card]
 Draws in software by default, because that repeats exactly. On the graphics card (RTX 3060, Direct3D 11) two runs of
 the SAME page differed in about 1,000 of 921,600 pixels by 1 to 11 levels (2026-12-17), so a hash cannot judge there.
@@ -35,12 +35,13 @@ from playwright.sync_api import sync_playwright
 
 docs, page_name, output = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
 frame_count = int(sys.argv[sys.argv.index('--frames') + 1]) if '--frames' in sys.argv else 60
+song = sys.argv[sys.argv.index('--song') + 1] if '--song' in sys.argv else None      # solar (default), acid, moment
 pictures = Path(sys.argv[sys.argv.index('--save-pictures') + 1]) if '--save-pictures' in sys.argv else None
 software = '--graphics-card' not in sys.argv
 graphics_args = (['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-rasterization'] if software
                  else ['--use-angle=d3d11'])
 browser_path = os.getenv('BROWSER') or r'C:\Program Files\Google\Chrome\Application\chrome.exe'
-setup = {'graphics': 'software' if software else 'graphics card', 'viewport': '1280x720', 'frame_ms': 33.4, 'start_ms': 5000, 'seed': 20261217, 'spectrum': 'bass hit every 12', 'song_s': '40 + frame * .0334'}
+setup = {'graphics': 'software' if software else 'graphics card', 'viewport': '1280x720', 'frame_ms': 33.4, 'start_ms': 5000, 'seed': 20261217, 'spectrum': 'bass hit every 12', 'song_s': '40 + frame * .0334', 'song': song or 'first'}
 
 HOLD = """(() => {
   let state = %d
@@ -87,6 +88,12 @@ with sync_playwright() as playwright:
     page.add_init_script(HOLD)
     page.goto(f'http://127.0.0.1:{server.server_address[1]}/{page_name}')
     page.wait_for_function("typeof renderer !== 'undefined' && renderer.isWebGLRenderer && art.naturalWidth > 0", timeout=60000)
+    if song:
+        page.click('#trackPicker')
+        page.click(f'#songs182 [data-song={song}]')
+        # the song only has to be selected; its position and its spectrum are the test's
+        page.wait_for_function(f"transport.current.key === '{song}'", timeout=30000)
+        page.wait_for_timeout(4000)
     page.wait_for_timeout(1500)
     # the made-up spectrum is only read while the page believes music is playing
     # and the song position is the test's, not the sound card's
